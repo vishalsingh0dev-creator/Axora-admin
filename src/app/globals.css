@@ -4,34 +4,34 @@
 
 @layer base {
   :root {
-    --background: 216 12% 8%;
+    --background: 0 0% 0%;
     --foreground: 0 0% 100%;
-    --card: 216 12% 10%;
+    --card: 240 10% 4%;
     --card-foreground: 0 0% 100%;
-    --popover: 216 12% 8%;
+    --popover: 240 10% 4%;
     --popover-foreground: 0 0% 100%;
-    --primary: 224 86% 69%;
-    --primary-foreground: 224 86% 10%;
-    --secondary: 216 12% 15%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 216 12% 15%;
-    --muted-foreground: 216 12% 70%;
-    --accent: 199 100% 74%;
-    --accent-foreground: 199 100% 10%;
+    --primary: 330 100% 60%;
+    --primary-foreground: 330 100% 10%;
+    --secondary: 190 100% 50%;
+    --secondary-foreground: 190 100% 10%;
+    --muted: 240 5% 15%;
+    --muted-foreground: 240 5% 65%;
+    --accent: 270 100% 60%;
+    --accent-foreground: 270 100% 10%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 216 12% 20%;
-    --input: 216 12% 20%;
-    --ring: 224 86% 69%;
-    --radius: 0.75rem;
-    --sidebar-background: 216 12% 6%;
+    --border: 240 5% 12%;
+    --input: 240 5% 12%;
+    --ring: 330 100% 60%;
+    --radius: 1.25rem;
+    --sidebar-background: 240 10% 2%;
     --sidebar-foreground: 0 0% 90%;
-    --sidebar-primary: 224 86% 69%;
+    --sidebar-primary: 330 100% 60%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 216 12% 12%;
+    --sidebar-accent: 240 5% 10%;
     --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 216 12% 15%;
-    --sidebar-ring: 224 86% 69%;
+    --sidebar-border: 240 5% 8%;
+    --sidebar-ring: 330 100% 60%;
   }
 }
 
@@ -46,11 +46,20 @@
 }
 
 .glass-card {
-  @apply bg-card/60 backdrop-blur-md border border-white/5;
+  @apply bg-card/40 backdrop-blur-xl border border-white/5 shadow-2xl;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8);
 }
 
 .glass-sidebar {
-  @apply bg-sidebar/80 backdrop-blur-xl border-r border-white/5;
+  @apply bg-sidebar/90 backdrop-blur-2xl border-r border-white/5;
+}
+
+.glow-primary {
+  box-shadow: 0 0 20px -5px hsl(var(--primary) / 0.5);
+}
+
+.glow-secondary {
+  box-shadow: 0 0 20px -5px hsl(var(--secondary) / 0.5);
 }
 
 ::-webkit-scrollbar {
@@ -63,5 +72,14 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  @apply bg-muted-foreground/20 rounded-full hover:bg-muted-foreground/30;
+  @apply bg-muted-foreground/10 rounded-full hover:bg-muted-foreground/20;
+}
+
+@keyframes pulse-slow {
+  0%, 100% { opacity: 0.8; }
+  50% { opacity: 0.4; }
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
