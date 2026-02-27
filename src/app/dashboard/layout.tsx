@@ -3,19 +3,26 @@
 
 import React from 'react'
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarFooter, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar'
-import { LayoutDashboard, Shield, ListTodo, Wallet, Settings, Bell, User, Cpu, LogOut } from 'lucide-react'
+import { LayoutDashboard, Shield, ListTodo, Wallet, Settings, Bell, User, Cpu, LogOut, ShieldAlert } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
-import { useUser, useAuth } from '@/firebase'
+import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase } from '@/firebase'
 import { signOut } from 'firebase/auth'
+import { doc } from 'firebase/firestore'
+import { Button } from '@/components/ui/button'
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const router = useRouter()
   const { user, isUserLoading } = useUser()
   const auth = useAuth()
+  const db = useFirestore()
+
+  // Real-time check for admin authorization
+  const adminDocRef = useMemoFirebase(() => user ? doc(db, 'admins', user.uid) : null, [db, user])
+  const { data: adminProfile, isLoading: isAdminLoading } = useDoc(adminDocRef)
 
   React.useEffect(() => {
     if (!isUserLoading && !user) {
@@ -36,11 +43,37 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     router.push('/login');
   }
 
-  if (isUserLoading) return (
+  if (isUserLoading || (user && isAdminLoading)) return (
     <div className="h-screen w-full bg-black flex items-center justify-center">
-      <div className="w-8 h-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+      <div className="flex flex-col items-center gap-4">
+        <div className="w-12 h-12 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+        <span className="text-[10px] text-primary font-black uppercase tracking-widest">Syncing Sentinel...</span>
+      </div>
     </div>
   )
+
+  // If user is logged in but NOT an authorized admin
+  if (user && !isAdminLoading && !adminProfile) {
+    return (
+      <div className="h-screen w-full bg-black flex flex-col items-center justify-center p-6 text-center">
+        <div className="w-20 h-20 rounded-full bg-destructive/10 border border-destructive/20 flex items-center justify-center mb-6">
+          <ShieldAlert className="w-10 h-10 text-destructive" />
+        </div>
+        <h1 className="text-3xl font-black font-headline tracking-tighter text-white uppercase mb-2">Access Unauthorized</h1>
+        <p className="text-muted-foreground text-sm max-w-md mb-8">
+          Your account ({user.email}) is authenticated but not whitelisted in the Sentinel Admin Pool. Please contact the lead administrator for node authorization.
+        </p>
+        <div className="flex gap-4">
+          <Button variant="outline" onClick={handleLogout} className="glass-card border-white/10">
+            <LogOut className="w-4 h-4 mr-2" /> Switch Account
+          </Button>
+          <Button onClick={() => window.location.reload()} className="bg-primary hover:bg-primary/90">
+            Retry Connection
+          </Button>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <SidebarProvider>
@@ -54,9 +87,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <span className="font-headline font-black text-xl tracking-tighter group-data-[collapsible=icon]:hidden">
                 AXORA SENTINEL
               </span>
-            </div>
-            <div className="mt-8 px-2 group-data-[collapsible=icon]:hidden">
-              <p className="text-[10px] font-bold text-muted-foreground tracking-[0.2em] uppercase mb-4">Command Center</p>
             </div>
           </SidebarHeader>
           
@@ -83,7 +113,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <SidebarFooter className="p-6">
             <div className="group-data-[collapsible=icon]:hidden">
                <div className="glass-card p-4 rounded-2xl relative overflow-hidden border-white/10 bg-gradient-to-br from-card to-primary/5">
-                  <div className="absolute top-0 right-0 w-24 h-24 bg-primary/10 rounded-full -mr-8 -mt-8 blur-2xl" />
                   <div className="relative z-10 flex flex-col items-center">
                     <div className="w-16 h-16 rounded-full border-2 border-primary/30 p-1 mb-3">
                        <div className="w-full h-full rounded-full border-t-2 border-primary animate-spin" style={{ animationDuration: '3s' }} />
