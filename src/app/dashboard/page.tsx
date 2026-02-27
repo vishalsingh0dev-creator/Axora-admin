@@ -3,7 +3,6 @@
 import React from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Switch } from '@/components/ui/switch'
-import { Progress } from '@/components/ui/progress'
 import { Badge } from '@/components/ui/badge'
 import { 
   ResponsiveContainer, 
@@ -21,7 +20,7 @@ import {
   LineChart,
   Line
 } from 'recharts'
-import { Layout, Database, FileText, ChevronUp } from 'lucide-react'
+import { Server, Users, DollarSign, Activity, Cpu, HardDrive, ShieldCheck, Zap } from 'lucide-react'
 
 // Custom components to match the specific look
 const GaugeWidget = ({ value, label, color }: { value: number, label: string, color: string }) => {
@@ -56,7 +55,7 @@ const GaugeWidget = ({ value, label, color }: { value: number, label: string, co
         </div>
       </div>
       <p className="text-[10px] text-muted-foreground font-bold text-center uppercase tracking-widest mt-2">{label}</p>
-      <p className="text-[8px] text-muted-foreground/50 text-center uppercase tracking-tighter mt-1">Amet, consectetur</p>
+      <p className="text-[8px] text-muted-foreground/50 text-center uppercase tracking-tighter mt-1">Live Telemetry</p>
     </div>
   )
 }
@@ -66,7 +65,7 @@ const AreaMiniChart = ({ color, data, title, value }: any) => (
     <CardContent className="p-4">
       <div className="flex justify-between items-start mb-2">
         <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">{title}</span>
-        <span className="text-[8px] text-muted-foreground opacity-50">1,237</span>
+        <span className="text-[8px] text-muted-foreground opacity-50">{value}</span>
       </div>
       <div className="h-24 -mx-4 -mb-4">
         <ResponsiveContainer width="100%" height="100%">
@@ -98,11 +97,11 @@ export default function DashboardPage() {
   ]
 
   const barData = [
-    { name: 'A', a: 40, b: 30, c: 20 },
-    { name: 'B', a: 30, b: 20, c: 10 },
-    { name: 'C', a: 60, b: 40, c: 30 },
-    { name: 'D', a: 20, b: 15, c: 25 },
-    { name: 'E', a: 80, b: 60, c: 40 },
+    { name: 'Mon', a: 40, b: 30, c: 20 },
+    { name: 'Tue', a: 30, b: 20, c: 10 },
+    { name: 'Wed', a: 60, b: 40, c: 30 },
+    { name: 'Thu', a: 20, b: 15, c: 25 },
+    { name: 'Fri', a: 80, b: 60, c: 40 },
   ]
 
   const growthData = [
@@ -119,14 +118,14 @@ export default function DashboardPage() {
   ]
 
   return (
-    <div className="grid grid-cols-12 gap-8 max-w-[1600px] mx-auto">
+    <div className="grid grid-cols-12 gap-8 max-w-[1600px] mx-auto pb-8">
       
       {/* Top 3 Cards Row */}
       <div className="col-span-12 grid grid-cols-3 gap-8">
         {[
-          { icon: Layout, label: 'Dolor sit amet', value: '3,756' },
-          { icon: Database, label: 'Dolor sit amet', value: '2,367' },
-          { icon: FileText, label: 'Dolor sit amet', value: '5,597' }
+          { icon: Users, label: 'Active User Base', value: '14,282' },
+          { icon: Server, label: 'Fleet Capacity', value: '128 Nodes' },
+          { icon: DollarSign, label: 'Monthly Revenue', value: '$84.5k' }
         ].map((item, i) => (
           <Card key={i} className="glass-card bg-card/60 border-white/10 hover:border-primary/50 transition-colors group">
             <CardContent className="p-6 flex items-center justify-between">
@@ -136,10 +135,10 @@ export default function DashboardPage() {
                  </div>
                  <div>
                     <p className="text-xs font-bold text-muted-foreground group-hover:text-foreground transition-colors uppercase tracking-widest">{item.label}</p>
-                    <p className="text-[10px] text-muted-foreground opacity-50 font-medium">Lorem ipsum</p>
+                    <p className="text-[10px] text-muted-foreground opacity-50 font-medium">Real-time stats</p>
                  </div>
                </div>
-               <Badge className="bg-secondary/20 text-secondary hover:bg-secondary/30 rounded-lg px-3 py-1 text-xs font-black">{item.value}</Badge>
+               <Badge className="bg-primary/20 text-primary border-none rounded-lg px-3 py-1 text-xs font-black">{item.value}</Badge>
             </CardContent>
           </Card>
         ))}
@@ -152,14 +151,14 @@ export default function DashboardPage() {
         <div className="col-span-1 space-y-8">
           <Card className="glass-card p-8">
              <div className="flex justify-around items-center">
-                <GaugeWidget value={51} label="Lorem ipsum" color="hsl(var(--primary))" />
-                <GaugeWidget value={28} label="Lorem ipsum" color="hsl(var(--accent))" />
+                <GaugeWidget value={42} label="CPU CLUSTER" color="hsl(var(--primary))" />
+                <GaugeWidget value={76} label="RAM BUFFER" color="hsl(var(--accent))" />
              </div>
           </Card>
 
           <div className="grid grid-cols-1 gap-8">
-            <AreaMiniChart title="Dolor sit amet" color="#00d2ff" data={miniData} />
-            <AreaMiniChart title="Dolor sit amet" color="#ff007a" data={miniData} />
+            <AreaMiniChart title="NETWORK INGRESS" color="#00d2ff" data={miniData} value="1.2 Gbps" />
+            <AreaMiniChart title="DISK THROUGHPUT" color="#ff007a" data={miniData} value="840 MB/s" />
           </div>
         </div>
 
@@ -167,9 +166,9 @@ export default function DashboardPage() {
         <div className="col-span-1 space-y-8">
           <Card className="glass-card p-6 space-y-6">
             {[
-              { label: 'LOREM IPSUM DOLOR', status: true },
-              { label: 'LOREM IPSUM DOLOR', status: false },
-              { label: 'LOREM IPSUM DOLOR', status: false }
+              { label: 'SENTINEL FIREWALL', status: true, icon: ShieldCheck },
+              { label: 'AUTO-SCALE ENGINE', status: false, icon: Zap },
+              { label: 'MAINTENANCE MODE', status: false, icon: Activity }
             ].map((item, i) => (
               <div key={i} className="flex items-center justify-between p-4 rounded-2xl bg-white/5 border border-white/5 hover:border-white/10 transition-all cursor-pointer group">
                 <div className="flex items-center gap-4">
@@ -183,7 +182,7 @@ export default function DashboardPage() {
 
           <Card className="glass-card p-6 h-[300px] flex flex-col">
             <div className="flex justify-between items-center mb-4 px-2">
-              <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Lorem ipsum dolor sit</span>
+              <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Active Connection Growth</span>
             </div>
             <div className="flex-1 -mx-4">
               <ResponsiveContainer width="100%" height="100%">
@@ -225,26 +224,27 @@ export default function DashboardPage() {
              <div className="flex justify-around mt-4">
                 <div className="flex items-center gap-2 text-[8px] font-bold uppercase tracking-tighter">
                    <div className="w-1.5 h-1.5 rounded-full bg-primary" />
-                   <span>Lorem sit - $123</span>
+                   <span>Enterprise - 42%</span>
                 </div>
                 <div className="flex items-center gap-2 text-[8px] font-bold uppercase tracking-tighter">
                    <div className="w-1.5 h-1.5 rounded-full bg-accent" />
-                   <span>Dolor sit - $240</span>
+                   <span>Pro Fleet - 31%</span>
                 </div>
                 <div className="flex items-center gap-2 text-[8px] font-bold uppercase tracking-tighter">
                    <div className="w-1.5 h-1.5 rounded-full bg-secondary" />
-                   <span>Amet - $70</span>
+                   <span>Basic - 27%</span>
                 </div>
              </div>
           </Card>
 
           <div className="space-y-6 px-4">
             {[
-              { val: 55, color: 'bg-primary' },
-              { val: 76, color: 'bg-accent' }
+              { val: 88, color: 'bg-primary', label: 'Storage Cluster A' },
+              { val: 64, color: 'bg-accent', label: 'Backup Integrity' }
             ].map((p, i) => (
               <div key={i} className="space-y-2">
-                <div className="flex justify-end">
+                <div className="flex justify-between">
+                   <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{p.label}</span>
                    <span className="text-sm font-bold">{p.val}%</span>
                 </div>
                 <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden">
@@ -256,7 +256,8 @@ export default function DashboardPage() {
 
           <Card className="glass-card p-6 h-[250px] relative">
             <div className="absolute top-4 left-1/2 -translate-x-1/2 text-center">
-               <span className="text-2xl font-black">425</span>
+               <span className="text-2xl font-black text-primary">84.2ms</span>
+               <p className="text-[8px] text-muted-foreground uppercase tracking-widest font-bold">AVG Latency</p>
             </div>
             <div className="h-full pt-8 -mx-4">
               <ResponsiveContainer width="100%" height="100%">
