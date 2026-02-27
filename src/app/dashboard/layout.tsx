@@ -2,7 +2,7 @@
 
 import React, { useEffect } from 'react'
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarFooter, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar'
-import { LayoutDashboard, Shield, ListTodo, Wallet, Settings, Bell, Radio, Activity, LogOut, ShieldAlert, Terminal, Monitor, Cpu } from 'lucide-react'
+import { LayoutDashboard, Shield, ListTodo, Wallet, Settings, Bell, LogOut, ShieldAlert, Terminal, Activity } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'

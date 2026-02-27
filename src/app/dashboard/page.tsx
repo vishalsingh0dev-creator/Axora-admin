@@ -27,7 +27,6 @@ import {
   PlusCircle, 
   ShieldCheck, 
   Zap,
-  Loader2,
   Layers,
   Network,
   Terminal,
@@ -97,7 +96,7 @@ const GaugeWidget = ({ value, label, color }: { value: number, label: string, co
 }
 
 const AreaMiniChart = ({ color, data, title, value }: any) => (
-  <Card className="glass-card overflow-hidden bg-black/60 border-white/5 group hover:border-white/10 transition-all">
+  <Card className="glass-card overflow-hidden bg-black border-white/5 group hover:border-white/10 transition-all">
     <CardContent className="p-5">
       <div className="flex justify-between items-start mb-3">
         <div className="flex items-center gap-2">
