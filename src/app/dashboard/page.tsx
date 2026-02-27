@@ -1,3 +1,4 @@
+
 "use client"
 
 import React from 'react'
@@ -21,6 +22,8 @@ import {
   Line
 } from 'recharts'
 import { Server, Users, DollarSign, Activity, Cpu, HardDrive, ShieldCheck, Zap } from 'lucide-react'
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase'
+import { collection, query, orderBy, limit } from 'firebase/firestore'
 
 // Custom components to match the specific look
 const GaugeWidget = ({ value, label, color }: { value: number, label: string, color: string }) => {
@@ -92,9 +95,19 @@ const AreaMiniChart = ({ color, data, title, value }: any) => (
 )
 
 export default function DashboardPage() {
-  const miniData = [
-    { val: 20 }, { val: 40 }, { val: 35 }, { val: 60 }, { val: 55 }, { val: 80 }, { val: 70 }
-  ]
+  const firestore = useFirestore();
+  
+  // Real-time server fleet
+  const serversQuery = useMemoFirebase(() => query(collection(firestore, 'servers'), limit(20)), [firestore]);
+  const { data: servers, isLoading: serversLoading } = useCollection(serversQuery);
+
+  // Real-time snapshots
+  const snapshotsQuery = useMemoFirebase(() => query(collection(firestore, 'serverMetricSnapshots'), orderBy('timestamp', 'desc'), limit(10)), [firestore]);
+  const { data: snapshots } = useCollection(snapshotsQuery);
+
+  const miniData = snapshots?.map(s => ({ val: s.cpuUsagePercent })).reverse() || [
+    { val: 0 }, { val: 0 }, { val: 0 }
+  ];
 
   const barData = [
     { name: 'Mon', a: 40, b: 30, c: 20 },
@@ -104,27 +117,18 @@ export default function DashboardPage() {
     { name: 'Fri', a: 80, b: 60, c: 40 },
   ]
 
-  const growthData = [
-    { x: 0, y: 10 }, { x: 5, y: 25 }, { x: 10, y: 40 }, { x: 15, y: 55 }, { x: 20, y: 80 }, { x: 25, y: 95 }
-  ]
+  const growthData = snapshots?.map((s, i) => ({ x: i, y: s.ramUsagePercent })) || [];
 
-  const multiLineData = [
-    { x: 0, v1: 30, v2: 40 },
-    { x: 5, v1: 50, v2: 60 },
-    { x: 10, v1: 40, v2: 30 },
-    { x: 15, v1: 60, v2: 70 },
-    { x: 20, v1: 50, v2: 40 },
-    { x: 25, v1: 80, v2: 90 },
-  ]
+  const multiLineData = snapshots?.map((s, i) => ({ x: i, v1: s.cpuUsagePercent, v2: s.ramUsagePercent })) || [];
 
   return (
-    <div className="grid grid-cols-12 gap-8 max-w-[1600px] mx-auto pb-8">
+    <div className="grid grid-cols-12 gap-8 max-w-[1600px] mx-auto pb-8 animate-in fade-in duration-700">
       
       {/* Top 3 Cards Row */}
       <div className="col-span-12 grid grid-cols-3 gap-8">
         {[
           { icon: Users, label: 'Active User Base', value: '14,282' },
-          { icon: Server, label: 'Fleet Capacity', value: '128 Nodes' },
+          { icon: Server, label: 'Fleet Capacity', value: serversLoading ? '...' : `${servers?.length || 0} Nodes` },
           { icon: DollarSign, label: 'Monthly Revenue', value: '$84.5k' }
         ].map((item, i) => (
           <Card key={i} className="glass-card bg-card/60 border-white/10 hover:border-primary/50 transition-colors group">
@@ -135,7 +139,7 @@ export default function DashboardPage() {
                  </div>
                  <div>
                     <p className="text-xs font-bold text-muted-foreground group-hover:text-foreground transition-colors uppercase tracking-widest">{item.label}</p>
-                    <p className="text-[10px] text-muted-foreground opacity-50 font-medium">Real-time stats</p>
+                    <p className="text-[10px] text-muted-foreground opacity-50 font-medium">Live Stream</p>
                  </div>
                </div>
                <Badge className="bg-primary/20 text-primary border-none rounded-lg px-3 py-1 text-xs font-black">{item.value}</Badge>
@@ -151,20 +155,24 @@ export default function DashboardPage() {
         <div className="col-span-1 space-y-8">
           <Card className="glass-card p-8">
              <div className="flex justify-around items-center">
-                <GaugeWidget value={42} label="CPU CLUSTER" color="hsl(var(--primary))" />
-                <GaugeWidget value={76} label="RAM BUFFER" color="hsl(var(--accent))" />
+                <GaugeWidget value={snapshots?.[0]?.cpuUsagePercent || 0} label="CPU CLUSTER" color="hsl(var(--primary))" />
+                <GaugeWidget value={snapshots?.[0]?.ramUsagePercent || 0} label="RAM BUFFER" color="hsl(var(--accent))" />
              </div>
           </Card>
 
           <div className="grid grid-cols-1 gap-8">
-            <AreaMiniChart title="NETWORK INGRESS" color="#00d2ff" data={miniData} value="1.2 Gbps" />
-            <AreaMiniChart title="DISK THROUGHPUT" color="#ff007a" data={miniData} value="840 MB/s" />
+            <AreaMiniChart title="NETWORK INGRESS" color="#00d2ff" data={miniData} value="Active Stream" />
+            <AreaMiniChart title="DISK THROUGHPUT" color="#ff007a" data={miniData} value="MCP Linked" />
           </div>
         </div>
 
-        {/* Center Column: Switches & Large Chart */}
+        {/* Center Column: Large Chart */}
         <div className="col-span-1 space-y-8">
           <Card className="glass-card p-6 space-y-6">
+            <div className="flex items-center justify-between">
+              <h3 className="text-[10px] font-black tracking-widest uppercase text-muted-foreground">Sentinel Control</h3>
+              <Badge variant="outline" className="text-[8px] uppercase">MCP Bridged</Badge>
+            </div>
             {[
               { label: 'SENTINEL FIREWALL', status: true, icon: ShieldCheck },
               { label: 'AUTO-SCALE ENGINE', status: false, icon: Zap },
@@ -182,29 +190,33 @@ export default function DashboardPage() {
 
           <Card className="glass-card p-6 h-[300px] flex flex-col">
             <div className="flex justify-between items-center mb-4 px-2">
-              <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Active Connection Growth</span>
+              <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Resource Saturation Index</span>
             </div>
             <div className="flex-1 -mx-4">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={growthData}>
-                  <defs>
-                    <linearGradient id="growthGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3}/>
-                      <stop offset="95%" stopColor="hsl(var(--accent))" stopOpacity={0}/>
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.03)" />
-                  <XAxis dataKey="x" hide />
-                  <YAxis axisLine={false} tickLine={false} tick={{fill: 'rgba(255,255,255,0.3)', fontSize: 10}} />
-                  <Area 
-                    type="monotone" 
-                    dataKey="y" 
-                    stroke="hsl(var(--primary))" 
-                    strokeWidth={3} 
-                    fill="url(#growthGrad)"
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
+              {growthData.length > 0 ? (
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={growthData}>
+                    <defs>
+                      <linearGradient id="growthGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3}/>
+                        <stop offset="95%" stopColor="hsl(var(--accent))" stopOpacity={0}/>
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.03)" />
+                    <XAxis dataKey="x" hide />
+                    <YAxis axisLine={false} tickLine={false} tick={{fill: 'rgba(255,255,255,0.3)', fontSize: 10}} />
+                    <Area 
+                      type="monotone" 
+                      dataKey="y" 
+                      stroke="hsl(var(--primary))" 
+                      strokeWidth={3} 
+                      fill="url(#growthGrad)"
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="h-full flex items-center justify-center text-[10px] text-muted-foreground uppercase tracking-widest">Awaiting Snapshots...</div>
+              )}
             </div>
           </Card>
         </div>
@@ -221,64 +233,49 @@ export default function DashboardPage() {
                   </BarChart>
                 </ResponsiveContainer>
              </div>
-             <div className="flex justify-around mt-4">
-                <div className="flex items-center gap-2 text-[8px] font-bold uppercase tracking-tighter">
-                   <div className="w-1.5 h-1.5 rounded-full bg-primary" />
-                   <span>Enterprise - 42%</span>
-                </div>
-                <div className="flex items-center gap-2 text-[8px] font-bold uppercase tracking-tighter">
-                   <div className="w-1.5 h-1.5 rounded-full bg-accent" />
-                   <span>Pro Fleet - 31%</span>
-                </div>
-                <div className="flex items-center gap-2 text-[8px] font-bold uppercase tracking-tighter">
-                   <div className="w-1.5 h-1.5 rounded-full bg-secondary" />
-                   <span>Basic - 27%</span>
-                </div>
-             </div>
           </Card>
 
           <div className="space-y-6 px-4">
-            {[
-              { val: 88, color: 'bg-primary', label: 'Storage Cluster A' },
-              { val: 64, color: 'bg-accent', label: 'Backup Integrity' }
-            ].map((p, i) => (
-              <div key={i} className="space-y-2">
-                <div className="flex justify-between">
-                   <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{p.label}</span>
-                   <span className="text-sm font-bold">{p.val}%</span>
-                </div>
-                <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden">
-                   <div className={`h-full ${p.color} transition-all duration-1000`} style={{ width: `${p.val}%` }} />
-                </div>
+            <div className="space-y-2">
+              <div className="flex justify-between">
+                 <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Local Node Integrity</span>
+                 <span className="text-sm font-bold">94%</span>
               </div>
-            ))}
+              <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden">
+                 <div className="h-full bg-primary transition-all duration-1000" style={{ width: `94%` }} />
+              </div>
+            </div>
           </div>
 
           <Card className="glass-card p-6 h-[250px] relative">
             <div className="absolute top-4 left-1/2 -translate-x-1/2 text-center">
                <span className="text-2xl font-black text-primary">84.2ms</span>
-               <p className="text-[8px] text-muted-foreground uppercase tracking-widest font-bold">AVG Latency</p>
+               <p className="text-[8px] text-muted-foreground uppercase tracking-widest font-bold">AVG Bridge Latency</p>
             </div>
             <div className="h-full pt-8 -mx-4">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={multiLineData}>
-                  <Line 
-                    type="basis" 
-                    dataKey="v1" 
-                    stroke="hsl(var(--primary))" 
-                    strokeWidth={2} 
-                    dot={{ fill: 'hsl(var(--primary))', r: 4, strokeWidth: 0 }}
-                  />
-                  <Line 
-                    type="basis" 
-                    dataKey="v2" 
-                    stroke="rgba(255,255,255,0.2)" 
-                    strokeWidth={1} 
-                    strokeDasharray="4 4"
-                    dot={false}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
+              {multiLineData.length > 0 ? (
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={multiLineData}>
+                    <Line 
+                      type="basis" 
+                      dataKey="v1" 
+                      stroke="hsl(var(--primary))" 
+                      strokeWidth={2} 
+                      dot={{ fill: 'hsl(var(--primary))', r: 4, strokeWidth: 0 }}
+                    />
+                    <Line 
+                      type="basis" 
+                      dataKey="v2" 
+                      stroke="rgba(255,255,255,0.2)" 
+                      strokeWidth={1} 
+                      strokeDasharray="4 4"
+                      dot={false}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="h-full flex items-center justify-center text-[10px] text-muted-foreground uppercase tracking-widest">Connecting...</div>
+              )}
             </div>
           </Card>
         </div>

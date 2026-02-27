@@ -1,15 +1,27 @@
+
 "use client"
 
 import React from 'react'
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarFooter, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar'
-import { LayoutDashboard, Shield, ListTodo, Wallet, Settings, Bell, User, Cpu } from 'lucide-react'
+import { LayoutDashboard, Shield, ListTodo, Wallet, Settings, Bell, User, Cpu, LogOut } from 'lucide-react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
+import { useUser, useAuth } from '@/firebase'
+import { signOut } from 'firebase/auth'
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
+  const router = useRouter()
+  const { user, isUserLoading } = useUser()
+  const auth = useAuth()
+
+  React.useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push('/login')
+    }
+  }, [user, isUserLoading, router])
 
   const navItems = [
     { title: 'Fleet Overview', icon: LayoutDashboard, href: '/dashboard' },
@@ -18,6 +30,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     { title: 'Financials', icon: Wallet, href: '/dashboard/finance' },
     { title: 'System Config', icon: Settings, href: '/dashboard/settings' },
   ]
+
+  const handleLogout = async () => {
+    await signOut(auth);
+    router.push('/login');
+  }
+
+  if (isUserLoading) return (
+    <div className="h-screen w-full bg-black flex items-center justify-center">
+      <div className="w-8 h-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+    </div>
+  )
 
   return (
     <SidebarProvider>
@@ -67,10 +90,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     </div>
                     <span className="text-xl font-bold font-headline mb-1">98.4%</span>
                     <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest">Uptime Score</span>
-                    <p className="text-[8px] text-primary font-black mt-3 uppercase tracking-tighter">Enterprise Grade</p>
                   </div>
                </div>
-               <p className="text-[8px] text-muted-foreground mt-4 text-center">Axora Sentinel v2.4.0</p>
+               <button 
+                 onClick={handleLogout}
+                 className="w-full mt-4 flex items-center justify-center gap-2 text-[10px] font-black uppercase text-muted-foreground hover:text-destructive transition-colors"
+               >
+                 <LogOut className="w-3 h-3" /> Terminate Session
+               </button>
             </div>
           </SidebarFooter>
         </Sidebar>
@@ -78,7 +105,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <main className="flex-1 flex flex-col h-screen overflow-hidden">
           <header className="flex h-20 items-center px-10 justify-between bg-black/40 backdrop-blur-xl border-b border-white/5">
              <div className="flex items-center gap-12">
-                {/* Top menu items removed as per request */}
                 <div className="flex items-center gap-2">
                   <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse glow-emerald-500" />
                   <span className="text-[10px] font-black uppercase tracking-widest text-emerald-500">System Live</span>
@@ -95,11 +121,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 
                 <div className="flex items-center gap-4 cursor-pointer group">
                   <div className="flex flex-col items-end group-data-[collapsible=icon]:hidden">
-                    <span className="text-xs font-bold text-white leading-tight">Admin Sentinel</span>
-                    <span className="text-[9px] text-primary font-black uppercase tracking-tighter">Chief Architect</span>
+                    <span className="text-xs font-bold text-white leading-tight">{user?.email?.split('@')[0] || 'Admin'}</span>
+                    <span className="text-[9px] text-primary font-black uppercase tracking-tighter">Authorized Admin</span>
                   </div>
                   <Avatar className="w-10 h-10 border-2 border-primary/20 glow-primary transition-transform group-hover:scale-105">
-                    <AvatarImage src="https://picsum.photos/seed/admin1/100/100" />
+                    <AvatarImage src={`https://picsum.photos/seed/${user?.uid}/100/100`} />
                     <AvatarFallback><User className="w-5 h-5" /></AvatarFallback>
                   </Avatar>
                 </div>
