@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState, useEffect } from 'react'
@@ -48,16 +49,16 @@ const GaugeWidget = ({ value, label, color }: { value: number, label: string, co
   ]
   return (
     <div className="flex flex-col items-center group w-full">
-      <div className="relative w-full h-32 overflow-hidden flex items-center justify-center">
-        <ResponsiveContainer width="100%" height="200%">
+      <div className="relative w-full h-24 overflow-hidden flex items-center justify-center">
+        <ResponsiveContainer width="100%" height="160%">
           <PieChart>
             <Pie
               data={data}
               cx="50%"
               cy="50%"
-              startAngle={180}
-              endAngle={0}
-              innerRadius="75%"
+              startAngle={210}
+              endAngle={-30}
+              innerRadius="70%"
               outerRadius="95%"
               paddingAngle={0}
               dataKey="value"
@@ -69,31 +70,35 @@ const GaugeWidget = ({ value, label, color }: { value: number, label: string, co
             </Pie>
           </PieChart>
         </ResponsiveContainer>
-        <div className="absolute top-16 flex flex-col items-center">
-           <span className="text-3xl font-black text-white tracking-tighter italic drop-shadow-sm transition-transform group-hover:scale-110 duration-500">
-             {value}<span className="text-[10px] ml-1 opacity-50 uppercase font-black">%</span>
+        <div className="absolute top-10 flex flex-col items-center">
+           <span className="text-xl font-black text-white tracking-tighter italic transition-transform group-hover:scale-110 duration-500">
+             {value}<span className="text-[8px] ml-0.5 opacity-50 font-black">%</span>
            </span>
         </div>
       </div>
-      <div className="w-full space-y-2 mt-2 px-2">
-        <div className="flex justify-between items-center">
-          <p className="text-[9px] text-muted-foreground font-black uppercase tracking-[0.2em]">{label}</p>
-          <span className="text-[9px] font-mono text-white opacity-40">{value}.0</span>
-        </div>
-        <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden relative shadow-inner">
-          <div 
-            className="h-full transition-all duration-1000 ease-out shadow-[0_0_8px_var(--tw-shadow-color)]" 
-            style={{ 
-              width: `${value}%`, 
-              backgroundColor: color,
-              '--tw-shadow-color': color 
-            } as any} 
-          />
-        </div>
-      </div>
+      <p className="text-[8px] text-muted-foreground font-black uppercase tracking-[0.2em] mt-1">{label}</p>
     </div>
   )
 }
+
+const ResourceBar = ({ label, value, color }: { label: string, value: number, color: string }) => (
+  <div className="w-full space-y-2">
+    <div className="flex justify-between items-center">
+      <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">{label}</span>
+      <span className="text-[9px] font-mono text-white opacity-60 font-bold">{value.toFixed(1)}%</span>
+    </div>
+    <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden relative shadow-inner p-[1px]">
+      <div 
+        className="h-full transition-all duration-1000 ease-out shadow-[0_0_8px_var(--tw-shadow-color)] rounded-full" 
+        style={{ 
+          width: `${value}%`, 
+          backgroundColor: color,
+          '--tw-shadow-color': color 
+        } as any} 
+      />
+    </div>
+  </div>
+)
 
 const AreaMiniChart = ({ color, data, title, value }: any) => (
   <Card className="glass-card overflow-hidden bg-black border-white/5 group hover:border-white/10 transition-all">
@@ -300,15 +305,23 @@ export default function DashboardPage() {
 
       <div className="col-span-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-4 space-y-8">
-          <Card className="glass-card p-10 bg-black border-white/5 relative overflow-hidden flex flex-col items-center">
-             <div className="absolute top-4 left-4">
-               <span className="text-[8px] font-black text-muted-foreground uppercase tracking-[0.5em]">HARDWARE TELEMETRY</span>
+          <Card className="glass-card p-0 bg-black border-white/5 relative overflow-hidden flex flex-col">
+             <div className="p-6 border-b border-white/5">
+               <span className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em]">HARDWARE TELEMETRY</span>
              </div>
-             <div className="w-full grid grid-cols-1 gap-12 mt-4">
-                <GaugeWidget value={latestCpu} label="CPU COMPUTE" color="hsl(var(--primary))" />
-                <GaugeWidget value={latestMemory} label="MEMORY BUFFER" color="hsl(var(--secondary))" />
-                <GaugeWidget value={latestGpu} label="GPU ACCELERATION" color="hsl(var(--accent))" />
-             </div>
+             <CardContent className="p-10 space-y-12">
+                <div className="grid grid-cols-3 gap-6">
+                  <GaugeWidget value={latestCpu} label="CPU" color="hsl(var(--primary))" />
+                  <GaugeWidget value={latestMemory} label="MEMORY" color="hsl(var(--secondary))" />
+                  <GaugeWidget value={latestGpu} label="GPU" color="hsl(var(--accent))" />
+                </div>
+                
+                <div className="space-y-6 pt-6 border-t border-white/5">
+                   <ResourceBar label="CPU COMPUTE" value={latestCpu} color="hsl(var(--primary))" />
+                   <ResourceBar label="MEMORY BUFFER" value={latestMemory} color="hsl(var(--secondary))" />
+                   <ResourceBar label="GPU ACCELERATION" value={latestGpu} color="hsl(var(--accent))" />
+                </div>
+             </CardContent>
           </Card>
 
           <div className="grid grid-cols-1 gap-6">
@@ -342,7 +355,7 @@ export default function DashboardPage() {
             </div>
           </Card>
 
-          <Card className="glass-card p-8 h-[280px] flex flex-col bg-black border-white/5">
+          <Card className="glass-card p-8 h-[300px] flex flex-col bg-black border-white/5">
             <div className="flex justify-between items-center mb-6">
               <div className="flex items-center gap-3">
                 <Database className="w-5 h-5 text-secondary" />
