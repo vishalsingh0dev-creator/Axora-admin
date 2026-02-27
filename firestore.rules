@@ -17,7 +17,7 @@ service cloud.firestore {
 
     match /admins/{adminUid} {
       // Allow users to get their own admin profile to check authorization status
-      allow get: if isSignedIn() && request.auth.uid == adminUid;
+      allow get: if isSignedIn() && (request.auth.uid == adminUid || isAdmin());
       allow list: if isAdmin();
       // Allow the first admin to create their document during signup
       allow create: if isSignedIn() && request.auth.uid == adminUid;
@@ -42,8 +42,8 @@ service cloud.firestore {
     }
 
     match /systemConfig/{configId} {
-      allow read: if isAdmin();
-      allow write: if isAdmin();
+      // Allow read/write if admin. set() with merge requires both create and update.
+      allow read, write: if isAdmin();
     }
 
     match /revenueTransactions/{transactionId} {

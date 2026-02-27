@@ -10,8 +10,6 @@ import {
   ResponsiveContainer, 
   AreaChart, 
   Area, 
-  BarChart, 
-  Bar, 
   XAxis, 
   YAxis, 
   CartesianGrid, 
@@ -67,7 +65,7 @@ const GaugeWidget = ({ value, label, color }: { value: number, label: string, co
               dataKey="value"
               stroke="none"
             >
-              <Cell fill={color} className="drop-shadow-[0_0_8px_var(--color)]" style={{ '--color': color } as any} />
+              <Cell fill={color} />
               <Cell fill="rgba(255,255,255,0.03)" />
             </Pie>
           </PieChart>
@@ -189,71 +187,68 @@ export default function DashboardPage() {
   ];
 
   return (
-    <div className="grid grid-cols-12 gap-6 max-w-[1600px] mx-auto pb-8 animate-in fade-in duration-700">
+    <div className="grid grid-cols-12 gap-6 pb-8 animate-in fade-in duration-700">
       
-      <div className="col-span-12 flex justify-between items-center mb-6">
+      <div className="col-span-12 flex justify-between items-center mb-4">
         <div className="space-y-1">
           <div className="flex items-center gap-3">
-            <h1 className="text-5xl font-black font-headline tracking-tighter text-white uppercase italic">SENTINEL CORE</h1>
-            <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px] font-black uppercase px-3 py-1">v4.0.2</Badge>
+            <h1 className="text-4xl font-black font-headline tracking-tighter text-white uppercase italic">STATION CONTROL</h1>
+            <Badge className="bg-primary/10 text-primary border-primary/20 text-[9px] font-black uppercase px-2 py-0.5">LIVE</Badge>
           </div>
-          <div className="flex items-center gap-3 mt-1">
-             <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse glow-emerald" />
-             <p className="text-[11px] text-muted-foreground font-black uppercase tracking-[0.4em]">BRIDGE STATUS: OPERATIONAL</p>
-          </div>
+          <p className="text-[10px] text-muted-foreground font-black uppercase tracking-[0.4em]">BRIDGE STATUS: {serversLoading ? 'SYNCING...' : 'OPERATIONAL'}</p>
         </div>
         
         <Dialog open={isAddNodeOpen} onOpenChange={setIsAddNodeOpen}>
           <DialogTrigger asChild>
-            <Button className="bg-white text-black hover:bg-white/90 font-black uppercase tracking-widest px-8 h-14 rounded-2xl shadow-[0_0_30px_rgba(255,255,255,0.1)] transition-all hover:scale-105 active:scale-95">
-              <PlusCircle className="w-5 h-5 mr-3" /> PROVISION NODE
+            <Button className="bg-white text-black hover:bg-white/90 font-black uppercase tracking-widest px-6 h-12 rounded-xl shadow-xl transition-all hover:scale-105 active:scale-95 text-[10px]">
+              <PlusCircle className="w-4 h-4 mr-2" /> PROVISION NODE
             </Button>
           </DialogTrigger>
           <DialogContent className="glass-card border-white/10 text-white bg-black/95 max-w-lg">
             <DialogHeader>
-              <DialogTitle className="font-headline font-black uppercase tracking-widest text-2xl italic">BRIDGE CONFIGURATION</DialogTitle>
-              <DialogDescription className="text-[10px] font-black text-primary uppercase tracking-[0.2em] mt-1">Initialize Logical Server Handshake</DialogDescription>
+              <DialogTitle className="font-headline font-black uppercase tracking-widest text-xl italic">BRIDGE CONFIGURATION</DialogTitle>
+              <DialogDescription className="text-[9px] font-black text-primary uppercase tracking-[0.2em] mt-1">Initialize Logical Server Handshake</DialogDescription>
             </DialogHeader>
-            <div className="space-y-6 py-6">
-              <div className="space-y-3">
-                <Label className="text-[10px] uppercase font-black tracking-widest text-muted-foreground flex items-center gap-2">
-                  <Terminal className="w-3 h-3" /> LOGICAL IDENTIFIER
+            <div className="space-y-5 py-4">
+              <div className="space-y-2">
+                <Label className="text-[9px] uppercase font-black tracking-widest text-muted-foreground flex items-center gap-2">
+                  <Terminal className="w-3 h-3" /> NODE IDENTIFIER
                 </Label>
                 <Input 
                   placeholder="AX-NODE-PRIME" 
-                  className="glass-card border-white/10 bg-black h-14 text-sm font-black uppercase" 
+                  className="glass-card border-white/10 bg-black h-12 text-[11px] font-black uppercase" 
                   value={newNode.name}
                   onChange={(e) => setNewNode({...newNode, name: e.target.value})}
                 />
               </div>
               <div className="grid grid-cols-12 gap-4">
-                <div className="col-span-8 space-y-3">
-                  <Label className="text-[10px] uppercase font-black tracking-widest text-muted-foreground flex items-center gap-2">
+                <div className="col-span-8 space-y-2">
+                  <Label className="text-[9px] uppercase font-black tracking-widest text-muted-foreground flex items-center gap-2">
                     <Network className="w-3 h-3" /> NETWORK IPv4 / HOST
                   </Label>
                   <Input 
                     placeholder="127.0.0.1" 
-                    className="glass-card border-white/10 bg-black h-14 text-sm font-mono" 
+                    className="glass-card border-white/10 bg-black h-12 text-[11px] font-mono" 
                     value={newNode.ip}
                     onChange={(e) => setNewNode({...newNode, ip: e.target.value})}
                   />
                 </div>
-                <div className="col-span-4 space-y-3">
-                  <Label className="text-[10px] uppercase font-black tracking-widest text-muted-foreground flex items-center gap-2">
+                <div className="col-span-4 space-y-2">
+                  <Label className="text-[9px] uppercase font-black tracking-widest text-muted-foreground flex items-center gap-2">
                     <Zap className="w-3 h-3" /> PORT
                   </Label>
                   <Input 
                     placeholder="8080" 
-                    className="glass-card border-white/10 bg-black h-14 text-sm font-mono" 
+                    className="glass-card border-white/10 bg-black h-12 text-[11px] font-mono" 
                     value={newNode.port}
                     onChange={(e) => setNewNode({...newNode, port: e.target.value})}
                   />
                 </div>
               </div>
             </div>
-            <DialogFooter className="gap-4">
-              <Button variant="ghost" onClick={() => setIsAddNodeOpen(false)} className="uppercase font-black text-[10px] text-white/50 tracking-widest">ABORT MISSION</Button>
-              <Button onClick={handleAddNode} className="bg-primary hover:bg-primary/90 text-white uppercase font-black text-[10px] px-10 h-14 glow-primary tracking-widest">INITIALIZE BRIDGE</Button>
+            <DialogFooter className="gap-3">
+              <Button variant="ghost" onClick={() => setIsAddNodeOpen(false)} className="uppercase font-black text-[9px] text-white/50 tracking-widest h-12">ABORT</Button>
+              <Button onClick={handleAddNode} className="bg-primary hover:bg-primary/90 text-white uppercase font-black text-[9px] px-8 h-12 glow-primary tracking-widest">INITIALIZE BRIDGE</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -261,22 +256,21 @@ export default function DashboardPage() {
 
       <div className="col-span-12 grid grid-cols-1 md:grid-cols-3 gap-6">
         {[
-          { icon: Users, label: 'ACTIVE SAAS SESSIONS', value: users?.length.toLocaleString() || '0' },
-          { icon: Server, label: 'FLEET NODE COUNT', value: serversLoading ? '---' : `${servers?.length || 0} CLUSTERS` },
+          { icon: Users, label: 'ACTIVE SESSIONS', value: users?.length.toLocaleString() || '0' },
+          { icon: Server, label: 'FLEET NODES', value: serversLoading ? '...' : `${servers?.length || 0} CLUSTERS` },
           { icon: DollarSign, label: 'MONTHLY VOLUME', value: `$${totalRevenue.toLocaleString()}` }
         ].map((item, i) => (
-          <Card key={i} className="glass-card bg-black/40 border-white/5 hover:border-primary/40 group overflow-hidden transition-all duration-500">
-            <CardContent className="p-8 flex items-center justify-between relative">
-               <div className="flex items-center gap-6 relative z-10">
-                 <div className="p-4 rounded-2xl bg-white/5 text-muted-foreground group-hover:text-primary transition-all duration-700 transform group-hover:rotate-12">
-                    <item.icon className="w-7 h-7" />
+          <Card key={i} className="glass-card bg-black/40 border-white/5 group hover:border-primary/20 transition-all">
+            <CardContent className="p-6 flex items-center justify-between">
+               <div className="flex items-center gap-4">
+                 <div className="p-3 rounded-xl bg-white/5 text-muted-foreground group-hover:text-primary transition-all">
+                    <item.icon className="w-5 h-5" />
                  </div>
                  <div>
-                    <p className="text-[10px] font-black text-muted-foreground group-hover:text-white transition-colors uppercase tracking-[0.3em]">{item.label}</p>
-                    <p className="text-[8px] text-primary font-black uppercase tracking-widest mt-1.5 animate-pulse">BRIDGE SYNC ACTIVE</p>
+                    <p className="text-[9px] font-black text-muted-foreground group-hover:text-white transition-colors uppercase tracking-[0.2em]">{item.label}</p>
+                    <p className="text-[18px] font-black text-white tracking-tighter mt-1">{item.value}</p>
                  </div>
                </div>
-               <div className="text-3xl font-black text-white tracking-tighter relative z-10">{item.value}</div>
             </CardContent>
           </Card>
         ))}
@@ -284,58 +278,51 @@ export default function DashboardPage() {
 
       <div className="col-span-12 grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-4 space-y-6">
-          <Card className="glass-card p-8 bg-black/40 border-white/5">
-             <div className="grid grid-cols-2 gap-8">
+          <Card className="glass-card p-6 bg-black/40 border-white/5">
+             <div className="grid grid-cols-2 gap-6">
                 <GaugeWidget value={latestCpu} label="CPU CLUSTER" color="hsl(var(--primary))" />
                 <GaugeWidget value={latestMemory} label="MEMORY BUFFER" color="hsl(var(--secondary))" />
              </div>
-             <div className="mt-10 flex justify-center">
+             <div className="mt-8 flex justify-center">
                 <GaugeWidget value={latestGpu} label="GPU COMPUTE" color="hsl(var(--accent))" />
              </div>
           </Card>
 
-          <div className="grid grid-cols-1 gap-6">
+          <div className="grid grid-cols-1 gap-4">
             <AreaMiniChart title="INGRESS TRAFFIC" color="#00d2ff" data={miniData} value="0.0 MB/s" />
             <AreaMiniChart title="DISK THROUGHPUT" color="#ff007a" data={miniData} value="0.0 GB/s" />
           </div>
         </div>
 
         <div className="lg:col-span-4 space-y-6">
-          <Card className="glass-card p-8 space-y-5 bg-black/40 border-white/5">
-            <div className="flex items-center justify-between pb-4 border-b border-white/10">
-              <h3 className="text-[10px] font-black tracking-[0.4em] uppercase text-muted-foreground">CORE SYSTEM POLICIES</h3>
-              <Badge variant="outline" className="text-[9px] uppercase font-black border-primary text-primary bg-primary/5 px-2">LIVE SYNC</Badge>
-            </div>
-            <div className="space-y-4 pt-2">
+          <Card className="glass-card p-6 bg-black/40 border-white/5">
+            <h3 className="text-[9px] font-black tracking-[0.4em] uppercase text-muted-foreground mb-6 pb-2 border-b border-white/10">SYSTEM POLICIES</h3>
+            <div className="space-y-3">
               {systemToggles.map((item) => {
                 const status = config?.[item.id] || false;
                 return (
-                  <div key={item.id} className="flex items-center justify-between p-5 rounded-2xl bg-white/3 border border-white/5 hover:border-white/20 transition-all cursor-pointer group" onClick={() => toggleConfig(item.id, status)}>
-                    <div className="flex items-center gap-5">
-                      <div className={`w-2.5 h-2.5 rounded-full ${status ? `${item.accent} animate-pulse shadow-[0_0_12px_${item.accent}]` : 'bg-white/20'}`} />
+                  <div key={item.id} className="flex items-center justify-between p-4 rounded-xl bg-white/3 border border-white/5 hover:border-white/20 transition-all cursor-pointer group" onClick={() => toggleConfig(item.id, status)}>
+                    <div className="flex items-center gap-4">
+                      <div className={`w-2 h-2 rounded-full ${status ? `${item.accent} animate-pulse shadow-[0_0_8px_${item.accent}]` : 'bg-white/20'}`} />
                       <div className="flex flex-col">
-                        <span className="text-[11px] font-black tracking-[0.1em] uppercase text-white group-hover:text-primary transition-colors">{item.label}</span>
-                        <span className="text-[8px] text-muted-foreground font-bold uppercase">{status ? 'OPERATIONAL' : 'OFFLINE'}</span>
+                        <span className="text-[10px] font-black tracking-[0.1em] uppercase text-white group-hover:text-primary transition-colors">{item.label}</span>
+                        <span className="text-[8px] text-muted-foreground font-bold uppercase">{status ? 'ACTIVE' : 'OFFLINE'}</span>
                       </div>
                     </div>
-                    <Switch 
-                      checked={status} 
-                      onCheckedChange={() => toggleConfig(item.id, status)}
-                      className="data-[state=checked]:bg-primary" 
-                    />
+                    <Switch checked={status} onCheckedChange={() => toggleConfig(item.id, status)} className="data-[state=checked]:bg-primary h-5 w-9" />
                   </div>
                 );
               })}
             </div>
           </Card>
 
-          <Card className="glass-card p-8 h-[300px] flex flex-col bg-black/40 border-white/5">
-            <div className="flex justify-between items-center mb-8">
-              <div className="flex items-center gap-3">
+          <Card className="glass-card p-6 h-[250px] flex flex-col bg-black/40 border-white/5">
+            <div className="flex justify-between items-center mb-4">
+              <div className="flex items-center gap-2">
                 <Database className="w-4 h-4 text-secondary" />
-                <span className="text-[11px] font-black text-white uppercase tracking-[0.2em]">MEMORY SATURATION</span>
+                <span className="text-[10px] font-black text-white uppercase tracking-[0.2em]">MEMORY SATURATION</span>
               </div>
-              <Badge className="bg-secondary/10 text-secondary border-none text-[9px] font-black uppercase">REALTIME</Badge>
+              <Badge className="bg-secondary/10 text-secondary border-none text-[8px] font-black uppercase">LIVE</Badge>
             </div>
             <div className="flex-1 -mx-4">
               {saturationData.length > 0 ? (
@@ -349,89 +336,53 @@ export default function DashboardPage() {
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.02)" />
                     <XAxis dataKey="x" hide />
-                    <YAxis axisLine={false} tickLine={false} tick={{fill: 'rgba(255,255,255,0.2)', fontSize: 10}} />
-                    <Tooltip 
-                      contentStyle={{ backgroundColor: '#000', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px' }}
-                      itemStyle={{ color: 'hsl(var(--secondary))', fontSize: '10px', textTransform: 'uppercase', fontWeight: '900' }}
-                    />
-                    <Area 
-                      type="stepBefore" 
-                      dataKey="y" 
-                      stroke="hsl(var(--secondary))" 
-                      strokeWidth={2} 
-                      fill="url(#satGrad)"
-                      isAnimationActive={false}
-                    />
+                    <YAxis axisLine={false} tickLine={false} tick={{fill: 'rgba(255,255,255,0.2)', fontSize: 9}} />
+                    <Area type="stepBefore" dataKey="y" stroke="hsl(var(--secondary))" strokeWidth={1.5} fill="url(#satGrad)" isAnimationActive={false} />
                   </AreaChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="h-full flex flex-col items-center justify-center text-[10px] text-muted-foreground uppercase tracking-[0.4em] gap-4">
-                   <Loader2 className="w-6 h-6 animate-spin text-primary" />
-                   Awaiting Node Handshake...
-                </div>
+                <div className="h-full flex items-center justify-center text-[9px] text-muted-foreground uppercase tracking-[0.4em]">Awaiting Node Handshake...</div>
               )}
             </div>
           </Card>
         </div>
 
         <div className="lg:col-span-4 space-y-6">
-          <Card className="glass-card p-8 h-[220px] bg-black/40 border-white/5 flex items-center justify-center">
+          <Card className="glass-card p-6 h-[180px] bg-black/40 border-white/5 flex items-center justify-center">
              <div className="text-center">
-                <Monitor className="w-10 h-10 text-muted-foreground/20 mx-auto mb-4" />
-                <p className="text-[10px] text-muted-foreground font-black uppercase tracking-[0.4em]">BRIDGE VISUALIZER</p>
+                <Monitor className="w-8 h-8 text-muted-foreground/20 mx-auto mb-3" />
+                <p className="text-[9px] text-muted-foreground font-black uppercase tracking-[0.4em]">VISUALIZER ENGINE</p>
                 <p className="text-[8px] text-primary font-black uppercase tracking-widest mt-1">Awaiting Fleet Node</p>
              </div>
           </Card>
 
-          <Card className="glass-card p-8 bg-black/40 border-white/5">
-            <div className="space-y-6">
-              <div className="space-y-3">
-                <div className="flex justify-between items-end">
-                   <span className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">BRIDGE INTEGRITY</span>
-                   <span className="text-sm font-black text-white italic">{servers && servers.length > 0 ? '100%' : '0.0%'}</span>
-                </div>
-                <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden p-[2px] border border-white/5">
-                   <div className="h-full bg-emerald-500 rounded-full transition-all duration-1000 shadow-[0_0_15px_#10b981]" style={{ width: servers && servers.length > 0 ? `100%` : `0%` }} />
-                </div>
+          <Card className="glass-card p-6 bg-black/40 border-white/5">
+            <div className="space-y-4">
+              <div className="flex justify-between items-end">
+                 <span className="text-[9px] font-black uppercase tracking-[0.3em] text-muted-foreground">BRIDGE INTEGRITY</span>
+                 <span className="text-xs font-black text-white italic">{servers && servers.length > 0 ? '100%' : '0%'}</span>
+              </div>
+              <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden p-[1px] border border-white/5">
+                 <div className="h-full bg-emerald-500 rounded-full transition-all duration-1000 shadow-[0_0_10px_#10b981]" style={{ width: servers && servers.length > 0 ? `100%` : `0%` }} />
               </div>
             </div>
           </Card>
 
-          <Card className="glass-card p-8 h-[280px] relative bg-black/40 border-white/5 overflow-hidden">
-            <div className="absolute top-8 left-1/2 -translate-x-1/2 text-center z-10">
-               <span className="text-4xl font-black text-white tracking-tighter italic">{servers && servers.length > 0 ? '2.4ms' : '0.0ms'}</span>
-               <p className="text-[9px] text-primary uppercase tracking-[0.4em] font-black mt-2">BRIDGE LATENCY</p>
+          <Card className="glass-card p-6 h-[250px] relative bg-black/40 border-white/5 overflow-hidden">
+            <div className="absolute top-6 left-1/2 -translate-x-1/2 text-center z-10">
+               <span className="text-2xl font-black text-white tracking-tighter italic">{servers && servers.length > 0 ? '2.4ms' : '0.0ms'}</span>
+               <p className="text-[8px] text-primary uppercase tracking-[0.4em] font-black mt-1">LATENCY</p>
             </div>
-            <div className="h-full pt-14 -mx-4">
+            <div className="h-full pt-12 -mx-4">
               {multiLineData.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={multiLineData}>
-                    <Line 
-                      type="stepAfter" 
-                      dataKey="v1" 
-                      stroke="hsl(var(--primary))" 
-                      strokeWidth={2} 
-                      dot={false}
-                      isAnimationActive={false}
-                    />
-                    <Line 
-                      type="stepAfter" 
-                      dataKey="v2" 
-                      stroke="hsl(var(--secondary))" 
-                      strokeWidth={1} 
-                      strokeDasharray="5 5"
-                      dot={false}
-                      isAnimationActive={false}
-                    />
+                    <Line type="stepAfter" dataKey="v1" stroke="hsl(var(--primary))" strokeWidth={1.5} dot={false} isAnimationActive={false} />
+                    <Line type="stepAfter" dataKey="v2" stroke="hsl(var(--secondary))" strokeWidth={1} strokeDasharray="3 3" dot={false} isAnimationActive={false} />
                   </LineChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="h-full flex items-center justify-center text-[10px] text-muted-foreground uppercase tracking-[0.5em]">
-                  <div className="flex flex-col items-center gap-3">
-                    <Activity className="w-5 h-5 animate-pulse text-muted-foreground/30" />
-                    SIGNAL MISSING
-                  </div>
-                </div>
+                <div className="h-full flex items-center justify-center text-[9px] text-muted-foreground uppercase tracking-[0.4em]">SIGNAL MISSING</div>
               )}
             </div>
           </Card>
