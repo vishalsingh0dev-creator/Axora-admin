@@ -4,7 +4,7 @@
 import React from 'react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { StatCard } from '@/components/dashboard/stat-card'
-import { DollarSign, TrendingUp, CreditCard, BarChart3, PieChart, Loader2, Target, Percent } from 'lucide-react'
+import { DollarSign, TrendingUp, CreditCard, Loader2, Target, Percent, Wallet } from 'lucide-react'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase'
 import { collection, query, limit, orderBy } from 'firebase/firestore'
@@ -48,6 +48,11 @@ export default function FinancePage() {
 
   return (
     <div className="space-y-8 max-w-[1600px] mx-auto animate-in fade-in duration-700">
+      <div className="flex items-center gap-4 mb-2">
+         <Wallet className="w-8 h-8 text-primary" />
+         <h1 className="text-4xl font-black font-headline tracking-tighter text-white uppercase italic">FINANCE CORE</h1>
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard 
           title="Annual Recurring Revenue" 
@@ -68,7 +73,7 @@ export default function FinancePage() {
         <StatCard 
           title="Avg Order Value" 
           value={isLoading ? "---" : `$${aov.toFixed(2)}`} 
-          subValue="Per transaction" 
+          subValue="Per active customer" 
           icon={DollarSign} 
           trend="neutral" 
           accentColor="bg-secondary/10 text-secondary"

@@ -25,18 +25,15 @@ service cloud.firestore {
     }
 
     match /servers/{serverId} {
-      allow read: if isAdmin();
-      allow write: if isAdmin();
+      allow read, write: if isAdmin();
     }
 
     match /serverMetricSnapshots/{snapshotId} {
-      allow read: if isAdmin();
-      allow write: if isAdmin();
+      allow read, write: if isAdmin();
     }
 
     match /clientUsers/{userId} {
-      allow read: if isAdmin();
-      allow write: if isAdmin();
+      allow read, write: if isAdmin();
     }
 
     match /adminLoginEvents/{eventId} {
@@ -50,13 +47,11 @@ service cloud.firestore {
     }
 
     match /revenueTransactions/{transactionId} {
-      allow read: if isAdmin();
-      allow write: if isAdmin();
+      allow read, write: if isAdmin();
     }
 
     match /subscriptions/{subscriptionId} {
-      allow read: if isAdmin();
-      allow write: if isAdmin();
+      allow read, write: if isAdmin();
     }
 
     // Default deny for everything else

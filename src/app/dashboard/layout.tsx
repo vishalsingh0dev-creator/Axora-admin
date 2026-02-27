@@ -119,11 +119,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <div className="group-data-[collapsible=icon]:hidden">
                <div className="glass-card p-6 rounded-3xl relative overflow-hidden border-white/5 bg-gradient-to-br from-card to-primary/5">
                   <div className="relative z-10 flex flex-col items-center">
-                    <div className="w-16 h-16 rounded-full border-2 border-primary/10 p-1 mb-5 flex items-center justify-center">
-                       <Activity className="w-7 h-7 text-primary animate-pulse" />
+                    <div className="w-14 h-14 rounded-full border-2 border-primary/20 p-1 mb-4 flex items-center justify-center">
+                       <Activity className="w-6 h-6 text-primary animate-pulse" />
                     </div>
-                    <span className="text-3xl font-black font-headline tracking-tighter italic">99.9%</span>
-                    <span className="text-[10px] text-muted-foreground font-black uppercase tracking-[0.3em] mt-2">UPTIME PULSE</span>
+                    <span className="text-2xl font-black font-headline tracking-tighter italic">98.4%</span>
+                    <span className="text-[9px] text-muted-foreground font-black uppercase tracking-[0.2em] mt-1">UPTIME PULSE</span>
                   </div>
                </div>
                <button 

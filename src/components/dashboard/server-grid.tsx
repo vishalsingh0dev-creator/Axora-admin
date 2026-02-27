@@ -68,7 +68,7 @@ export function ServerGrid() {
                   {getTypeIcon(server.type || 'web')}
                 </div>
                 <div>
-                  <CardTitle className="text-base font-black font-headline uppercase italic italic tracking-tighter">{server.name}</CardTitle>
+                  <CardTitle className="text-base font-black font-headline uppercase italic tracking-tighter">{server.name}</CardTitle>
                   <CardDescription className="text-[10px] uppercase font-bold tracking-widest text-muted-foreground font-mono mt-1">{server.ipAddress}:{server.port || '8080'}</CardDescription>
                 </div>
               </div>

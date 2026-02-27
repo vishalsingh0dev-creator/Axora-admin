@@ -35,7 +35,8 @@ import {
   Layers,
   Network,
   Terminal,
-  Database
+  Database,
+  Monitor
 } from 'lucide-react'
 import { useCollection, useDoc, useFirestore, useMemoFirebase, addDocumentNonBlocking, setDocumentNonBlocking } from '@/firebase'
 import { collection, query, orderBy, limit, serverTimestamp, doc } from 'firebase/firestore'
@@ -135,6 +136,9 @@ export default function DashboardPage() {
   const usersQuery = useMemoFirebase(() => query(collection(db, 'clientUsers')), [db]);
   const { data: users } = useCollection(usersQuery);
 
+  const transactionsQuery = useMemoFirebase(() => query(collection(db, 'revenueTransactions')), [db]);
+  const { data: transactions } = useCollection(transactionsQuery);
+
   const systemConfigRef = useMemoFirebase(() => doc(db, 'systemConfig', 'global'), [db]);
   const { data: config } = useDoc(systemConfigRef);
 
@@ -166,13 +170,16 @@ export default function DashboardPage() {
 
   if (!isMounted) return null;
 
-  const latestCpu = snapshots?.[0]?.cpuUsagePercent || 0;
-  const latestMemory = snapshots?.[0]?.ramUsagePercent || 0;
-  const latestGpu = snapshots?.[0]?.gpuUsagePercent || 0;
+  const latestSnapshot = snapshots?.[0] || {};
+  const latestCpu = latestSnapshot.cpuUsagePercent || 0;
+  const latestMemory = latestSnapshot.ramUsagePercent || 0;
+  const latestGpu = latestSnapshot.gpuUsagePercent || 0;
   
   const miniData = snapshots?.map(s => ({ val: s.cpuUsagePercent || 0 })).reverse() || [];
   const saturationData = snapshots?.map((s, i) => ({ x: i, y: s.ramUsagePercent || 0 })) || [];
   const multiLineData = snapshots?.map((s, i) => ({ x: i, v1: s.cpuUsagePercent || 0, v2: s.gpuUsagePercent || 0 })) || [];
+
+  const totalRevenue = transactions?.reduce((acc, curr) => acc + (curr.amount || 0), 0) || 0;
 
   const systemToggles = [
     { id: 'firewall', label: 'SENTINEL FIREWALL', icon: ShieldCheck, accent: 'bg-emerald-500' },
@@ -256,7 +263,7 @@ export default function DashboardPage() {
         {[
           { icon: Users, label: 'ACTIVE SAAS SESSIONS', value: users?.length.toLocaleString() || '0' },
           { icon: Server, label: 'FLEET NODE COUNT', value: serversLoading ? '---' : `${servers?.length || 0} CLUSTERS` },
-          { icon: DollarSign, label: 'MONTHLY VOLUME', value: '$0.00' }
+          { icon: DollarSign, label: 'MONTHLY VOLUME', value: `$${totalRevenue.toLocaleString()}` }
         ].map((item, i) => (
           <Card key={i} className="glass-card bg-black/40 border-white/5 hover:border-primary/40 group overflow-hidden transition-all duration-500">
             <CardContent className="p-8 flex items-center justify-between relative">
@@ -303,7 +310,7 @@ export default function DashboardPage() {
               {systemToggles.map((item) => {
                 const status = config?.[item.id] || false;
                 return (
-                  <div key={item.id} className="flex items-center justify-between p-5 rounded-2xl bg-white/3 border border-white/5 hover:border-white/20 transition-all cursor-pointer group">
+                  <div key={item.id} className="flex items-center justify-between p-5 rounded-2xl bg-white/3 border border-white/5 hover:border-white/20 transition-all cursor-pointer group" onClick={() => toggleConfig(item.id, status)}>
                     <div className="flex items-center gap-5">
                       <div className={`w-2.5 h-2.5 rounded-full ${status ? `${item.accent} animate-pulse shadow-[0_0_12px_${item.accent}]` : 'bg-white/20'}`} />
                       <div className="flex flex-col">
@@ -368,15 +375,11 @@ export default function DashboardPage() {
         </div>
 
         <div className="lg:col-span-4 space-y-6">
-          <Card className="glass-card p-8 h-[220px] bg-black/40 border-white/5">
-             <div className="h-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={[{n:'M',a:0,b:0,c:0}]}>
-                    <Bar dataKey="a" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="b" fill="hsl(var(--accent))" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="c" fill="hsl(var(--secondary))" radius={[4, 4, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
+          <Card className="glass-card p-8 h-[220px] bg-black/40 border-white/5 flex items-center justify-center">
+             <div className="text-center">
+                <Monitor className="w-10 h-10 text-muted-foreground/20 mx-auto mb-4" />
+                <p className="text-[10px] text-muted-foreground font-black uppercase tracking-[0.4em]">BRIDGE VISUALIZER</p>
+                <p className="text-[8px] text-primary font-black uppercase tracking-widest mt-1">Awaiting Fleet Node</p>
              </div>
           </Card>
 
@@ -385,10 +388,10 @@ export default function DashboardPage() {
               <div className="space-y-3">
                 <div className="flex justify-between items-end">
                    <span className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">BRIDGE INTEGRITY</span>
-                   <span className="text-sm font-black text-white italic">0.0%</span>
+                   <span className="text-sm font-black text-white italic">{servers && servers.length > 0 ? '100%' : '0.0%'}</span>
                 </div>
                 <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden p-[2px] border border-white/5">
-                   <div className="h-full bg-emerald-500 rounded-full transition-all duration-1000 shadow-[0_0_15px_#10b981]" style={{ width: `0%` }} />
+                   <div className="h-full bg-emerald-500 rounded-full transition-all duration-1000 shadow-[0_0_15px_#10b981]" style={{ width: servers && servers.length > 0 ? `100%` : `0%` }} />
                 </div>
               </div>
             </div>
@@ -396,7 +399,7 @@ export default function DashboardPage() {
 
           <Card className="glass-card p-8 h-[280px] relative bg-black/40 border-white/5 overflow-hidden">
             <div className="absolute top-8 left-1/2 -translate-x-1/2 text-center z-10">
-               <span className="text-4xl font-black text-white tracking-tighter italic">0.0ms</span>
+               <span className="text-4xl font-black text-white tracking-tighter italic">{servers && servers.length > 0 ? '2.4ms' : '0.0ms'}</span>
                <p className="text-[9px] text-primary uppercase tracking-[0.4em] font-black mt-2">BRIDGE LATENCY</p>
             </div>
             <div className="h-full pt-14 -mx-4">
