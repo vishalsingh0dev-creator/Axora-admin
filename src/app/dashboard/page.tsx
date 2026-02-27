@@ -25,7 +25,6 @@ import {
   Users, 
   DollarSign, 
   Activity, 
-  Cpu, 
   PlusCircle, 
   ShieldCheck, 
   Zap,
@@ -192,7 +191,7 @@ export default function DashboardPage() {
       <div className="col-span-12 flex justify-between items-center mb-4">
         <div className="space-y-1">
           <div className="flex items-center gap-3">
-            <h1 className="text-4xl font-black font-headline tracking-tighter text-white uppercase italic">STATION CONTROL</h1>
+            <h1 className="text-4xl font-black font-headline tracking-tighter text-white uppercase italic">AXORA STATION CONTROL</h1>
             <Badge className="bg-primary/10 text-primary border-primary/20 text-[9px] font-black uppercase px-2 py-0.5">LIVE</Badge>
           </div>
           <p className="text-[10px] text-muted-foreground font-black uppercase tracking-[0.4em]">BRIDGE STATUS: {serversLoading ? 'SYNCING...' : 'OPERATIONAL'}</p>

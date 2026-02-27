@@ -30,7 +30,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }, [user, isUserLoading, router])
 
   const navItems = [
-    { title: 'SENTINEL CORE', icon: LayoutDashboard, href: '/dashboard' },
+    { title: 'STATION CORE', icon: LayoutDashboard, href: '/dashboard' },
     { title: 'ENTITY REGISTRY', icon: Shield, href: '/dashboard/users' },
     { title: 'AUDIT STREAM', icon: ListTodo, href: '/dashboard/logs' },
     { title: 'FINANCE CORE', icon: Wallet, href: '/dashboard/finance' },
@@ -89,8 +89,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <Terminal className="w-6 h-6 text-black" />
               </div>
               <div className="flex flex-col group-data-[collapsible=icon]:hidden">
-                <span className="font-headline font-black text-xl tracking-tighter leading-none italic">SENTINEL</span>
-                <span className="text-[8px] text-primary font-black uppercase tracking-[0.4em] mt-1 opacity-80">STATION v4.0</span>
+                <span className="font-headline font-black text-xl tracking-tighter leading-none italic uppercase">AXORA STATION</span>
+                <span className="text-[8px] text-primary font-black uppercase tracking-[0.4em] mt-1 opacity-80">CONTROL v4.0</span>
               </div>
             </div>
           </SidebarHeader>

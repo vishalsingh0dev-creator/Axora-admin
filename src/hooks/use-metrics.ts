@@ -6,7 +6,7 @@ import { useState, useEffect } from 'react'
 export interface MetricData {
   time: string
   cpu: number
-  ram: number
+  memory: number
   gpu: number
 }
 
@@ -22,7 +22,7 @@ export function useMetrics() {
       const newPoint: MetricData = {
         time: timeStr,
         cpu: Math.floor(Math.random() * 40) + 20, // 20-60%
-        ram: Math.floor(Math.random() * 30) + 40, // 40-70%
+        memory: Math.floor(Math.random() * 30) + 40, // 40-70%
         gpu: Math.floor(Math.random() * 50) + 10, // 10-60%
       }
 
@@ -33,11 +33,6 @@ export function useMetrics() {
       setCurrent(newPoint)
     }
 
-    // Initial data
-    for (let i = 0; i < 20; i++) {
-       // Just pre-fill with some silence if needed or let it grow
-    }
-    
     const interval = setInterval(generateData, 2000)
     return () => clearInterval(interval)
   }, [])
