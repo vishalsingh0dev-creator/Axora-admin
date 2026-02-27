@@ -48,37 +48,49 @@ const GaugeWidget = ({ value, label, color }: { value: number, label: string, co
     { value: Math.max(0, 100 - value) }
   ]
   return (
-    <div className="flex flex-col items-center group">
-      <div className="relative w-44 h-36 overflow-hidden flex items-center justify-center">
+    <div className="flex flex-col items-center group w-full">
+      <div className="relative w-full h-32 overflow-hidden flex items-center justify-center">
         <ResponsiveContainer width="100%" height="200%">
           <PieChart>
             <Pie
               data={data}
               cx="50%"
               cy="50%"
-              startAngle={210}
-              endAngle={-30}
-              innerRadius={62}
-              outerRadius={78}
+              startAngle={180}
+              endAngle={0}
+              innerRadius="75%"
+              outerRadius="95%"
               paddingAngle={0}
               dataKey="value"
               stroke="none"
               isAnimationActive={false}
             >
-              <Cell fill={color} className="drop-shadow-[0_0_8px_var(--tw-shadow-color)]" style={{ '--tw-shadow-color': color } as any} />
-              <Cell fill="rgba(255,255,255,0.05)" />
+              <Cell fill={color} className="drop-shadow-[0_0_10px_var(--tw-shadow-color)]" style={{ '--tw-shadow-color': color } as any} />
+              <Cell fill="rgba(255,255,255,0.03)" />
             </Pie>
           </PieChart>
         </ResponsiveContainer>
-        <div className="absolute bottom-4 flex flex-col items-center">
-           <span className="text-4xl font-black text-white tracking-tighter italic drop-shadow-sm transition-transform group-hover:scale-110 duration-500">
-             {value}<span className="text-xs ml-1 opacity-50">%</span>
+        <div className="absolute top-16 flex flex-col items-center">
+           <span className="text-3xl font-black text-white tracking-tighter italic drop-shadow-sm transition-transform group-hover:scale-110 duration-500">
+             {value}<span className="text-[10px] ml-1 opacity-50 uppercase font-black">%</span>
            </span>
         </div>
       </div>
-      <div className="flex flex-col items-center gap-1 mt-2">
-        <p className="text-[10px] text-muted-foreground font-black text-center uppercase tracking-[0.3em]">{label}</p>
-        <div className={`w-8 h-0.5 rounded-full bg-white/10 group-hover:w-12 transition-all duration-500`} style={{ background: color }} />
+      <div className="w-full space-y-2 mt-2 px-2">
+        <div className="flex justify-between items-center">
+          <p className="text-[9px] text-muted-foreground font-black uppercase tracking-[0.2em]">{label}</p>
+          <span className="text-[9px] font-mono text-white opacity-40">{value}.0</span>
+        </div>
+        <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden relative shadow-inner">
+          <div 
+            className="h-full transition-all duration-1000 ease-out shadow-[0_0_8px_var(--tw-shadow-color)]" 
+            style={{ 
+              width: `${value}%`, 
+              backgroundColor: color,
+              '--tw-shadow-color': color 
+            } as any} 
+          />
+        </div>
       </div>
     </div>
   )
@@ -289,15 +301,13 @@ export default function DashboardPage() {
 
       <div className="col-span-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-4 space-y-8">
-          <Card className="glass-card p-10 bg-black border-white/5 relative overflow-hidden">
+          <Card className="glass-card p-10 bg-black border-white/5 relative overflow-hidden flex flex-col items-center">
              <div className="absolute top-4 left-4">
                <span className="text-[8px] font-black text-muted-foreground uppercase tracking-[0.5em]">HARDWARE TELEMETRY</span>
              </div>
-             <div className="grid grid-cols-2 gap-10">
+             <div className="w-full grid grid-cols-1 gap-12 mt-4">
                 <GaugeWidget value={latestCpu} label="CPU COMPUTE" color="hsl(var(--primary))" />
                 <GaugeWidget value={latestMemory} label="MEMORY BUFFER" color="hsl(var(--secondary))" />
-             </div>
-             <div className="mt-12 flex justify-center">
                 <GaugeWidget value={latestGpu} label="GPU ACCELERATION" color="hsl(var(--accent))" />
              </div>
           </Card>

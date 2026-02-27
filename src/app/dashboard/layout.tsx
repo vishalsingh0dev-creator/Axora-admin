@@ -91,7 +91,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <Terminal className="w-7 h-7 text-black" />
               </div>
               <div className="flex flex-col group-data-[collapsible=icon]:hidden">
-                <span className="font-headline font-black text-2xl tracking-tighter leading-none italic uppercase text-white">AXORA STATION</span>
+                <span className="font-headline font-black text-2xl tracking-tighter leading-none italic uppercase text-white">AXORA STATION CONTROL</span>
                 <span className="text-[9px] text-primary font-black uppercase tracking-[0.5em] mt-1.5 opacity-90">CONTROL v4.5</span>
               </div>
             </div>
