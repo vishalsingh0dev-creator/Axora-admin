@@ -33,8 +33,8 @@ import {
   Loader2,
   Layers
 } from 'lucide-react'
-import { useCollection, useFirestore, useMemoFirebase, addDocumentNonBlocking } from '@/firebase'
-import { collection, query, orderBy, limit, serverTimestamp } from 'firebase/firestore'
+import { useCollection, useDoc, useFirestore, useMemoFirebase, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase'
+import { collection, query, orderBy, limit, serverTimestamp, doc } from 'firebase/firestore'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -128,6 +128,9 @@ export default function DashboardPage() {
   const usersQuery = useMemoFirebase(() => query(collection(db, 'clientUsers')), [db]);
   const { data: users } = useCollection(usersQuery);
 
+  const systemConfigRef = useMemoFirebase(() => doc(db, 'systemConfig', 'global'), [db]);
+  const { data: config } = useDoc(systemConfigRef);
+
   const handleAddNode = async () => {
     if (!newNode.name || !newNode.ip) return;
     
@@ -148,6 +151,12 @@ export default function DashboardPage() {
     });
   }
 
+  const toggleConfig = (key: string, currentVal: boolean) => {
+    updateDocumentNonBlocking(systemConfigRef, {
+      [key]: !currentVal
+    });
+  }
+
   if (!isMounted) return null;
 
   const latestCpu = snapshots?.[0]?.cpuUsagePercent || 0;
@@ -157,6 +166,13 @@ export default function DashboardPage() {
   const miniData = snapshots?.map(s => ({ val: s.cpuUsagePercent || 0 })).reverse() || [];
   const saturationData = snapshots?.map((s, i) => ({ x: i, y: s.ramUsagePercent || 0 })) || [];
   const multiLineData = snapshots?.map((s, i) => ({ x: i, v1: s.cpuUsagePercent || 0, v2: s.gpuUsagePercent || 0 })) || [];
+
+  const systemToggles = [
+    { id: 'firewall', label: 'SaaS FIREWALL', icon: ShieldCheck, accent: 'bg-emerald-500' },
+    { id: 'gpuAccel', label: 'GPU ACCELERATION', icon: Activity, accent: 'bg-primary' },
+    { id: 'autoScale', label: 'AUTO-SCALE ENGINE', icon: Zap, accent: 'bg-secondary' },
+    { id: 'maintenance', label: 'MAINTENANCE MODE', icon: Layers, accent: 'bg-accent' }
+  ];
 
   return (
     <div className="grid grid-cols-12 gap-6 max-w-[1600px] mx-auto pb-8 animate-in fade-in duration-700">
@@ -266,20 +282,22 @@ export default function DashboardPage() {
               <h3 className="text-[10px] font-black tracking-[0.3em] uppercase text-muted-foreground">SaaS Sentinel</h3>
               <Badge variant="outline" className="text-[8px] uppercase font-black border-primary text-primary">Bridge Active</Badge>
             </div>
-            {[
-              { label: 'SaaS FIREWALL', status: true, icon: ShieldCheck, accent: 'bg-emerald-500' },
-              { label: 'GPU ACCELERATION', status: true, icon: Activity, accent: 'bg-primary' },
-              { label: 'AUTO-SCALE ENGINE', status: false, icon: Zap, accent: 'bg-secondary' },
-              { label: 'MAINTENANCE MODE', status: false, icon: Layers, accent: 'bg-accent' }
-            ].map((item, i) => (
-              <div key={i} className="flex items-center justify-between p-4 rounded-2xl bg-white/3 border border-white/5 hover:border-white/10 transition-all cursor-pointer group">
-                <div className="flex items-center gap-4">
-                  <div className={`w-2 h-2 rounded-full ${item.status ? `${item.accent} animate-pulse shadow-[0_0_8px_${item.accent}]` : 'bg-white/20'}`} />
-                  <span className="text-[10px] font-black tracking-widest uppercase text-white group-hover:text-primary transition-colors">{item.label}</span>
+            {systemToggles.map((item) => {
+              const status = config?.[item.id] || false;
+              return (
+                <div key={item.id} className="flex items-center justify-between p-4 rounded-2xl bg-white/3 border border-white/5 hover:border-white/10 transition-all cursor-pointer group">
+                  <div className="flex items-center gap-4">
+                    <div className={`w-2 h-2 rounded-full ${status ? `${item.accent} animate-pulse shadow-[0_0_8px_${item.accent}]` : 'bg-white/20'}`} />
+                    <span className="text-[10px] font-black tracking-widest uppercase text-white group-hover:text-primary transition-colors">{item.label}</span>
+                  </div>
+                  <Switch 
+                    checked={status} 
+                    onCheckedChange={() => toggleConfig(item.id, status)}
+                    className="data-[state=checked]:bg-primary" 
+                  />
                 </div>
-                <Switch checked={item.status} className="data-[state=checked]:bg-primary" />
-              </div>
-            ))}
+              );
+            })}
           </Card>
 
           <Card className="glass-card p-6 h-[280px] flex flex-col bg-black/40">
