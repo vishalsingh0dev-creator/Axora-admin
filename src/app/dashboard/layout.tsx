@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useEffect } from 'react'
@@ -30,11 +31,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }, [user, isUserLoading, router])
 
   const navItems = [
-    { title: 'Command Center', icon: LayoutDashboard, href: '/dashboard' },
+    { title: 'Fleet Overview', icon: LayoutDashboard, href: '/dashboard' },
     { title: 'User Registry', icon: Shield, href: '/dashboard/users' },
-    { title: 'Telemetry Logs', icon: ListTodo, href: '/dashboard/logs' },
-    { title: 'Financial Core', icon: Wallet, href: '/dashboard/finance' },
-    { title: 'Node Config', icon: Settings, href: '/dashboard/settings' },
+    { title: 'Audit Sentinel', icon: ListTodo, href: '/dashboard/logs' },
+    { title: 'Finance Core', icon: Wallet, href: '/dashboard/finance' },
+    { title: 'Fleet Policy', icon: Settings, href: '/dashboard/settings' },
   ]
 
   const handleLogout = async () => {

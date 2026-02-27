@@ -4,121 +4,155 @@
 import React from 'react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { StatCard } from '@/components/dashboard/stat-card'
-import { DollarSign, TrendingUp, CreditCard, BarChart3, PieChart } from 'lucide-react'
+import { DollarSign, TrendingUp, CreditCard, BarChart3, PieChart, Loader2 } from 'lucide-react'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, PieChart as RechartsPieChart, Pie } from 'recharts'
-
-const revenueData = [
-  { month: 'Jan', amount: 45000 },
-  { month: 'Feb', amount: 52000 },
-  { month: 'Mar', amount: 48000 },
-  { month: 'Apr', amount: 61000 },
-  { month: 'May', amount: 55000 },
-  { month: 'Jun', amount: 67000 },
-  { month: 'Jul', amount: 72000 },
-  { month: 'Aug', amount: 84000 },
-]
-
-const planData = [
-  { name: 'Enterprise', value: 45, color: 'hsl(var(--primary))' },
-  { name: 'Pro', value: 35, color: 'hsl(var(--accent))' },
-  { name: 'Free', value: 20, color: 'hsl(var(--muted-foreground))' },
-]
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase'
+import { collection, query, limit, orderBy } from 'firebase/firestore'
 
 export default function FinancePage() {
+  const db = useFirestore()
+  
+  // Real-time financial telemetry
+  const transactionsQuery = useMemoFirebase(() => query(
+    collection(db, 'revenueTransactions'), 
+    orderBy('transactionDate', 'desc'),
+    limit(100)
+  ), [db])
+  const { data: transactions, isLoading } = useCollection(transactionsQuery)
+
+  // Subscriptions for plan mix
+  const subscriptionsQuery = useMemoFirebase(() => collection(db, 'subscriptions'), [db])
+  const { data: subscriptions } = useCollection(subscriptionsQuery)
+
+  // Dynamic calculations (initial states)
+  const revenueData = transactions?.map(t => ({ 
+    month: new Date(t.transactionDate).toLocaleDateString(undefined, { month: 'short' }), 
+    amount: t.amount 
+  })).reverse() || []
+
+  const totalRevenue = transactions?.reduce((acc, curr) => acc + (curr.amount || 0), 0) || 0
+  
   return (
-    <div className="space-y-8 max-w-[1600px] mx-auto">
+    <div className="space-y-8 max-w-[1600px] mx-auto animate-in fade-in duration-700">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard title="Annual Recurring Revenue" value="$1.2M" subValue="+22% YoY" icon={TrendingUp} trend="up" />
-        <StatCard title="Churn Rate" value="1.4%" subValue="-0.2% from last month" icon={PieChart} trend="down" accentColor="bg-emerald-500/10 text-emerald-500" />
-        <StatCard title="Avg Order Value" value="$242" subValue="Per active customer" icon={CreditCard} trend="up" />
-        <StatCard title="Monthly Goal" value="94%" subValue="$76k / $80k" icon={BarChart3} trend="neutral" />
+        <StatCard 
+          title="Annual Recurring Revenue" 
+          value={isLoading ? "---" : `$${(totalRevenue * 12).toLocaleString()}`} 
+          subValue="Projected Yield" 
+          icon={TrendingUp} 
+          trend="neutral" 
+        />
+        <StatCard 
+          title="Active Subscriptions" 
+          value={isLoading ? "---" : (subscriptions?.length || 0)} 
+          subValue="Verified logical units" 
+          icon={PieChart} 
+          trend="neutral" 
+          accentColor="bg-emerald-500/10 text-emerald-500" 
+        />
+        <StatCard 
+          title="Total Node Revenue" 
+          value={isLoading ? "---" : `$${totalRevenue.toLocaleString()}`} 
+          subValue="Gross bridge volume" 
+          icon={DollarSign} 
+          trend="neutral" 
+        />
+        <StatCard 
+          title="Goal Saturation" 
+          value={isLoading ? "---" : "0%"} 
+          subValue="$0 / $0 target" 
+          icon={BarChart3} 
+          trend="neutral" 
+        />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card className="glass-card lg:col-span-2">
+        <Card className="glass-card lg:col-span-2 bg-black/40">
           <CardHeader>
-            <CardTitle className="font-headline">Monthly Revenue Trend</CardTitle>
-            <CardDescription>Fiscal Year 2024 (USD)</CardDescription>
+            <CardTitle className="font-headline text-white uppercase italic text-xl tracking-tighter">FINANCIAL TELEMETRY STREAM</CardTitle>
+            <CardDescription className="text-[10px] uppercase font-black tracking-[0.3em] text-muted-foreground">Real-time revenue synchronization</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="h-[400px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={revenueData}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
-                  <XAxis 
-                    dataKey="month" 
-                    axisLine={false} 
-                    tickLine={false} 
-                    tick={{fill: 'hsl(var(--muted-foreground))'}}
-                  />
-                  <YAxis 
-                    axisLine={false} 
-                    tickLine={false} 
-                    tick={{fill: 'hsl(var(--muted-foreground))'}}
-                    tickFormatter={(v) => `$${v/1000}k`}
-                  />
-                  <Tooltip 
-                    cursor={{fill: 'rgba(255,255,255,0.02)'}}
-                    contentStyle={{ 
-                      backgroundColor: 'hsl(var(--card))', 
-                      borderColor: 'rgba(255,255,255,0.1)',
-                      borderRadius: '12px',
-                    }}
-                  />
-                  <Bar dataKey="amount" radius={[6, 6, 0, 0]}>
-                    {revenueData.map((entry, index) => (
-                      <Cell 
-                        key={`cell-${index}`} 
-                        fill={index === revenueData.length - 1 ? 'hsl(var(--primary))' : 'rgba(108, 143, 243, 0.4)'} 
-                      />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
+            <div className="h-[400px] flex items-center justify-center">
+              {isLoading ? (
+                <Loader2 className="w-10 h-10 animate-spin text-primary" />
+              ) : revenueData.length > 0 ? (
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={revenueData}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.03)" />
+                    <XAxis 
+                      dataKey="month" 
+                      axisLine={false} 
+                      tickLine={false} 
+                      tick={{fill: 'rgba(255,255,255,0.2)', fontSize: 9}}
+                    />
+                    <YAxis 
+                      axisLine={false} 
+                      tickLine={false} 
+                      tick={{fill: 'rgba(255,255,255,0.2)', fontSize: 9}}
+                      tickFormatter={(v) => `$${v}`}
+                    />
+                    <Tooltip 
+                      cursor={{fill: 'rgba(255,255,255,0.01)'}}
+                      contentStyle={{ 
+                        backgroundColor: '#000', 
+                        borderColor: 'rgba(255,255,255,0.1)',
+                        borderRadius: '16px',
+                        fontSize: '10px',
+                        textTransform: 'uppercase',
+                        fontWeight: '900'
+                      }}
+                    />
+                    <Bar dataKey="amount" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="text-center space-y-4">
+                  <div className="w-20 h-20 rounded-3xl border border-white/5 bg-white/3 flex items-center justify-center mx-auto">
+                    <TrendingUp className="w-8 h-8 text-white/10" />
+                  </div>
+                  <div>
+                    <p className="text-[10px] text-white font-black uppercase tracking-[0.5em]">Finance Node Offline</p>
+                    <p className="text-[8px] text-muted-foreground font-bold uppercase tracking-widest mt-2">Awaiting Logical Bridge Transaction...</p>
+                  </div>
+                </div>
+              )}
             </div>
           </CardContent>
         </Card>
 
-        <Card className="glass-card">
+        <Card className="glass-card bg-black/40">
           <CardHeader>
-            <CardTitle className="font-headline">Subscription Mix</CardTitle>
-            <CardDescription>Revenue share by plan type</CardDescription>
+            <CardTitle className="font-headline text-white uppercase italic text-xl tracking-tighter">PLAN DISTRIBUTION</CardTitle>
+            <CardDescription className="text-[10px] uppercase font-black tracking-[0.3em] text-muted-foreground">Active logical profile mix</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="h-[300px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <RechartsPieChart>
-                  <Pie
-                    data={planData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={60}
-                    outerRadius={100}
-                    paddingAngle={8}
-                    dataKey="value"
-                  >
-                    {planData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip 
-                    contentStyle={{ 
-                      backgroundColor: 'hsl(var(--card))', 
-                      borderColor: 'rgba(255,255,255,0.1)',
-                      borderRadius: '12px',
-                    }}
-                  />
-                </RechartsPieChart>
-              </ResponsiveContainer>
-            </div>
-            <div className="space-y-4 mt-4">
-              {planData.map((plan) => (
-                <div key={plan.name} className="flex items-center justify-between text-sm">
-                  <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 rounded-full" style={{ backgroundColor: plan.color }} />
-                    <span className="text-muted-foreground">{plan.name}</span>
+            <div className="h-[300px] flex flex-col items-center justify-center">
+               {isLoading ? (
+                <Loader2 className="w-8 h-8 animate-spin text-primary" />
+              ) : (
+                <div className="text-center space-y-6">
+                  <div className="relative">
+                    <div className="w-32 h-32 rounded-full border-4 border-white/5 border-t-primary animate-spin mx-auto" style={{ animationDuration: '3s' }} />
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <CreditCard className="w-6 h-6 text-white/20" />
+                    </div>
                   </div>
-                  <span className="font-bold">{plan.value}%</span>
+                  <div>
+                    <p className="text-[10px] text-muted-foreground font-black uppercase tracking-[0.2em]">Logical Sync Active</p>
+                    <p className="text-[8px] text-primary font-black uppercase tracking-widest mt-1">Waiting for Subscription Data</p>
+                  </div>
+                </div>
+              )}
+            </div>
+            <div className="space-y-3 mt-6">
+              {['Enterprise', 'Pro', 'Standard'].map((plan, i) => (
+                <div key={plan} className="flex items-center justify-between p-3 rounded-xl bg-white/3 border border-white/5">
+                   <div className="flex items-center gap-3">
+                      <div className={`w-2 h-2 rounded-full ${i === 0 ? 'bg-primary shadow-[0_0_8px_hsl(var(--primary))]' : 'bg-white/10'}`} />
+                      <span className="text-[10px] font-black uppercase text-white tracking-widest">{plan}</span>
+                   </div>
+                   <span className="text-[10px] font-black text-muted-foreground">0%</span>
                 </div>
               ))}
             </div>
