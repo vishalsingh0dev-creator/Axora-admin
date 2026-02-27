@@ -1,9 +1,8 @@
-
 "use client"
 
 import React, { useEffect } from 'react'
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarFooter, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar'
-import { LayoutDashboard, Shield, ListTodo, Wallet, Settings, Bell, LogOut, ShieldAlert, Terminal, Activity } from 'lucide-react'
+import { LayoutDashboard, Shield, ListTodo, Wallet, Settings, Bell, LogOut, ShieldAlert, Terminal, Activity, Monitor } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -49,12 +48,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <div className="w-24 h-24 rounded-full border-4 border-primary/5" />
           <div className="absolute inset-0 w-24 h-24 rounded-full border-4 border-primary border-t-transparent animate-spin" />
           <div className="absolute inset-0 flex items-center justify-center">
-            <Terminal className="w-8 h-8 text-primary animate-pulse" />
+            <Monitor className="w-8 h-8 text-primary animate-pulse" />
           </div>
         </div>
         <div className="text-center">
           <p className="text-[12px] text-primary font-black uppercase tracking-[0.8em] animate-pulse">INITIALIZING CORE</p>
-          <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest mt-4 opacity-40 italic">Securing MCP Handshake...</p>
+          <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest mt-4 opacity-40 italic">Securing Bridge Handshake...</p>
         </div>
       </div>
     </div>
@@ -66,7 +65,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <div className="w-32 h-32 rounded-[40px] bg-primary/5 border border-primary/20 flex items-center justify-center mb-12 glow-primary transform rotate-12 transition-transform hover:rotate-0 duration-500">
           <ShieldAlert className="w-16 h-16 text-primary" />
         </div>
-        <h1 className="text-6xl font-black font-headline tracking-tighter text-white uppercase italic mb-6">NODE UNAUTHORIZED</h1>
+        <h1 className="text-4xl font-black font-headline tracking-tighter text-white uppercase italic mb-6 text-center leading-none">NODE UNAUTHORIZED</h1>
         <p className="text-muted-foreground text-sm max-w-sm mb-14 leading-relaxed font-bold uppercase tracking-widest text-[11px] opacity-70">
           Identity <span className="text-primary font-black">{user.email}</span> is not whitelisted in the Station Admin Pool.
         </p>
@@ -86,14 +85,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     <SidebarProvider>
       <div className="flex h-screen w-full bg-black font-body text-foreground selection:bg-primary/20 selection:text-primary overflow-hidden">
         <Sidebar className="glass-sidebar" collapsible="icon">
-          <SidebarHeader className="p-8 pb-12">
-            <div className="flex items-center gap-5">
-              <div className="w-12 h-12 rounded-2xl bg-white flex items-center justify-center shadow-2xl transform rotate-6 border-b-4 border-black/10">
-                <Terminal className="w-7 h-7 text-black" />
+          <SidebarHeader className="p-6 pb-10">
+            <div className="flex items-center gap-4">
+              <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center shadow-2xl transform rotate-6 border-b-4 border-black/20">
+                <Shield className="w-6 h-6 text-white" />
               </div>
               <div className="flex flex-col group-data-[collapsible=icon]:hidden">
-                <span className="font-headline font-black text-2xl tracking-tighter leading-none italic uppercase text-white">AXORA STATION CONTROL</span>
-                <span className="text-[9px] text-primary font-black uppercase tracking-[0.5em] mt-1.5 opacity-90">CONTROL v4.5</span>
+                <span className="font-headline font-black text-base tracking-tighter leading-none italic uppercase text-white">AXORA STATION CONTROL</span>
+                <span className="text-[8px] text-primary font-black uppercase tracking-[0.5em] mt-1 opacity-90">SECURE NODE v4.5</span>
               </div>
             </div>
           </SidebarHeader>
@@ -101,16 +100,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <SidebarContent className="px-5">
             <SidebarMenu>
               {navItems.map((item) => (
-                <SidebarMenuItem key={item.title} className="mb-3">
+                <SidebarMenuItem key={item.title} className="mb-2">
                   <SidebarMenuButton 
                     asChild 
                     isActive={pathname === item.href}
                     tooltip={item.title}
-                    className={`h-14 rounded-2xl transition-all duration-300 ${pathname === item.href ? 'bg-primary/10 text-primary border border-primary/20 shadow-lg' : 'hover:bg-white/5 text-muted-foreground hover:text-white border border-transparent'}`}
+                    className={`h-12 rounded-xl transition-all duration-300 ${pathname === item.href ? 'bg-primary/10 text-primary border border-primary/20 shadow-lg' : 'hover:bg-white/5 text-muted-foreground hover:text-white border border-transparent'}`}
                   >
-                    <Link href={item.href} className="flex items-center gap-5">
-                      <item.icon className={`w-6 h-6 transition-all duration-500 ${pathname === item.href ? 'scale-110 drop-shadow-[0_0_8px_hsl(var(--primary)/0.5)]' : ''}`} />
-                      <span className="font-black text-[10px] uppercase tracking-[0.2em] italic">{item.title}</span>
+                    <Link href={item.href} className="flex items-center gap-4">
+                      <item.icon className={`w-5 h-5 transition-all duration-500 ${pathname === item.href ? 'scale-110 drop-shadow-[0_0_8px_hsl(var(--primary)/0.5)]' : ''}`} />
+                      <span className="font-black text-[9px] uppercase tracking-[0.2em] italic">{item.title}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -118,93 +117,93 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </SidebarMenu>
           </SidebarContent>
 
-          <SidebarFooter className="p-8">
+          <SidebarFooter className="p-6">
             <div className="group-data-[collapsible=icon]:hidden">
-               <div className="glass-card p-6 rounded-3xl relative overflow-hidden border-white/5 bg-gradient-to-br from-card to-primary/5 group/pulse">
+               <div className="glass-card p-5 rounded-2xl relative overflow-hidden border-white/5 bg-gradient-to-br from-card to-primary/5 group/pulse">
                   <div className="relative z-10 flex flex-col items-center">
-                    <div className="w-12 h-12 rounded-full border border-primary/20 p-1 mb-4 flex items-center justify-center group-hover/pulse:scale-110 transition-transform duration-500">
-                       <Activity className="w-5 h-5 text-primary animate-pulse" />
+                    <div className="w-10 h-10 rounded-full border border-primary/20 p-1 mb-3 flex items-center justify-center group-hover/pulse:scale-110 transition-transform duration-500">
+                       <Activity className="w-4 h-4 text-primary animate-pulse" />
                     </div>
-                    <span className="text-2xl font-black font-headline tracking-tighter italic text-white">99.9%</span>
-                    <span className="text-[9px] text-muted-foreground font-black uppercase tracking-[0.3em] mt-1">STATION UPTIME</span>
+                    <span className="text-xl font-black font-headline tracking-tighter italic text-white leading-none">99.9%</span>
+                    <span className="text-[8px] text-muted-foreground font-black uppercase tracking-[0.3em] mt-1">STATION UPTIME</span>
                   </div>
                </div>
                <button 
                  onClick={handleLogout}
-                 className="w-full mt-8 flex items-center justify-center gap-3 text-[10px] font-black uppercase tracking-[0.4em] text-white/20 hover:text-primary transition-all group/logout"
+                 className="w-full mt-6 flex items-center justify-center gap-2 text-[9px] font-black uppercase tracking-[0.4em] text-white/20 hover:text-primary transition-all group/logout"
                >
-                 <LogOut className="w-4 h-4 group-hover/logout:-translate-x-1 transition-transform" /> TERMINATE
+                 <LogOut className="w-3.5 h-3.5 group-hover/logout:-translate-x-1 transition-transform" /> TERMINATE
                </button>
             </div>
           </SidebarFooter>
         </Sidebar>
 
         <main className="flex-1 flex flex-col h-screen overflow-hidden border-l border-white/5">
-          <header className="flex h-24 items-center px-10 justify-between bg-black/40 backdrop-blur-3xl border-b border-white/5 relative z-50">
-             <div className="flex items-center gap-10">
-                <div className="flex items-center gap-4 px-5 py-2.5 rounded-2xl bg-white/3 border border-white/10 shadow-inner">
-                  <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_12px_#10b981]" />
-                  <span className="text-[10px] font-black uppercase tracking-[0.4em] text-emerald-500">LIVE BRIDGE SIGNAL</span>
+          <header className="flex h-20 items-center px-8 justify-between bg-black/40 backdrop-blur-3xl border-b border-white/5 relative z-50">
+             <div className="flex items-center gap-8">
+                <div className="flex items-center gap-3 px-4 py-2 rounded-xl bg-white/3 border border-white/10 shadow-inner">
+                  <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_12px_#10b981]" />
+                  <span className="text-[9px] font-black uppercase tracking-[0.4em] text-emerald-500">BRIDGE SIGNAL</span>
                 </div>
-                <div className="hidden lg:flex items-center gap-10">
+                <div className="hidden lg:flex items-center gap-8">
                    <div className="flex flex-col">
-                      <span className="text-[9px] text-muted-foreground font-black uppercase tracking-widest opacity-60">MASTER NODE</span>
-                      <span className="text-[11px] text-white font-bold uppercase tracking-tight font-mono italic">AX-ROOT-PRIME</span>
+                      <span className="text-[8px] text-muted-foreground font-black uppercase tracking-widest opacity-60 leading-none">MASTER NODE</span>
+                      <span className="text-[10px] text-white font-bold uppercase tracking-tight font-mono italic">AX-ROOT-PRIME</span>
                    </div>
-                   <div className="h-8 w-px bg-white/10" />
+                   <div className="h-6 w-px bg-white/10" />
                    <div className="flex flex-col">
-                      <span className="text-[9px] text-muted-foreground font-black uppercase tracking-widest opacity-60">SIGNAL LATENCY</span>
-                      <span className="text-[11px] text-primary font-bold uppercase tracking-tight font-mono">2.4ms</span>
+                      <span className="text-[8px] text-muted-foreground font-black uppercase tracking-widest opacity-60 leading-none">LATENCY</span>
+                      <span className="text-[10px] text-primary font-bold uppercase tracking-tight font-mono">2.4ms</span>
                    </div>
                 </div>
              </div>
              
-             <div className="flex items-center gap-8">
+             <div className="flex items-center gap-6">
                 <div className="relative cursor-pointer group transition-all active:scale-90">
-                  <Bell className="w-6 h-6 text-muted-foreground group-hover:text-white transition-colors" />
-                  <Badge className="absolute -top-2 -right-2 w-5 h-5 p-0 flex items-center justify-center bg-primary text-[9px] border-none font-black shadow-lg">
+                  <Bell className="w-5 h-5 text-muted-foreground group-hover:text-white transition-colors" />
+                  <Badge className="absolute -top-1.5 -right-1.5 w-4 h-4 p-0 flex items-center justify-center bg-primary text-[8px] border-none font-black shadow-lg">
                     0
                   </Badge>
                 </div>
                 
-                <div className="flex items-center gap-5 cursor-pointer group pl-8 border-l border-white/10">
+                <div className="flex items-center gap-4 cursor-pointer group pl-6 border-l border-white/10">
                   <div className="flex flex-col items-end group-data-[collapsible=icon]:hidden">
-                    <span className="text-[12px] font-black text-white leading-none uppercase italic tracking-tighter">{user?.email?.split('@')[0] || 'OPERATOR'}</span>
-                    <span className="text-[9px] text-primary font-black uppercase tracking-[0.3em] mt-1.5 opacity-80">ROOT LEVEL</span>
+                    <span className="text-[11px] font-black text-white leading-none uppercase italic tracking-tighter">{user?.email?.split('@')[0] || 'OPERATOR'}</span>
+                    <span className="text-[8px] text-primary font-black uppercase tracking-[0.3em] mt-1 opacity-80">ROOT LEVEL</span>
                   </div>
-                  <Avatar className="w-12 h-12 border-2 border-white/10 ring-4 ring-primary/5 transition-all group-hover:ring-primary/20 rounded-2xl overflow-hidden shadow-2xl">
+                  <Avatar className="w-10 h-10 border border-white/10 ring-2 ring-primary/5 transition-all group-hover:ring-primary/20 rounded-xl overflow-hidden shadow-2xl">
                     <AvatarImage src={`https://picsum.photos/seed/${user?.uid}/100/100`} />
-                    <AvatarFallback className="bg-black text-primary font-black text-base italic">OP</AvatarFallback>
+                    <AvatarFallback className="bg-black text-primary font-black text-xs italic">OP</AvatarFallback>
                   </Avatar>
                 </div>
              </div>
           </header>
 
-          <div className="flex-1 overflow-y-auto p-10 bg-black scrollbar-hide">
+          <div className="flex-1 overflow-y-auto p-8 bg-black scrollbar-hide">
             <div className="max-w-[1600px] mx-auto">
               {children}
             </div>
           </div>
           
-          <footer className="h-10 bg-black border-t border-white/5 px-10 flex items-center justify-between">
-             <div className="flex items-center gap-8">
-                <div className="flex items-center gap-3">
-                   <div className="w-2 h-2 rounded-full bg-primary shadow-[0_0_8px_hsl(var(--primary))]" />
-                   <span className="text-[9px] text-muted-foreground font-black uppercase tracking-widest">CPU: 0%</span>
+          <footer className="h-8 bg-black border-t border-white/5 px-8 flex items-center justify-between">
+             <div className="flex items-center gap-6">
+                <div className="flex items-center gap-2">
+                   <div className="w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_8px_hsl(var(--primary))]" />
+                   <span className="text-[8px] text-muted-foreground font-black uppercase tracking-widest">CPU: 0%</span>
                 </div>
-                <div className="flex items-center gap-3">
-                   <div className="w-2 h-2 rounded-full bg-secondary shadow-[0_0_8px_hsl(var(--secondary))]" />
-                   <span className="text-[9px] text-muted-foreground font-black uppercase tracking-widest">MEMORY: 0%</span>
+                <div className="flex items-center gap-2">
+                   <div className="w-1.5 h-1.5 rounded-full bg-secondary shadow-[0_0_8px_hsl(var(--secondary))]" />
+                   <span className="text-[8px] text-muted-foreground font-black uppercase tracking-widest">MEMORY: 0%</span>
                 </div>
-                <div className="flex items-center gap-3">
-                   <div className="w-2 h-2 rounded-full bg-accent shadow-[0_0_8px_hsl(var(--accent))]" />
-                   <span className="text-[9px] text-muted-foreground font-black uppercase tracking-widest">GPU: 0%</span>
+                <div className="flex items-center gap-2">
+                   <div className="w-1.5 h-1.5 rounded-full bg-accent shadow-[0_0_8px_hsl(var(--accent))]" />
+                   <span className="text-[8px] text-muted-foreground font-black uppercase tracking-widest">GPU: 0%</span>
                 </div>
              </div>
-             <div className="flex items-center gap-6">
-                <span className="text-[9px] text-muted-foreground font-black uppercase tracking-widest font-mono opacity-40">STATION_ID: {user?.uid.substring(0, 12)}</span>
-                <div className="flex items-center gap-2">
-                   <span className="text-[9px] text-primary font-black uppercase tracking-[0.4em] animate-pulse">BRIDGE_SYNC_OK</span>
+             <div className="flex items-center gap-4">
+                <span className="text-[8px] text-muted-foreground font-black uppercase tracking-widest font-mono opacity-40">STATION_ID: {user?.uid.substring(0, 12)}</span>
+                <div className="flex items-center gap-1.5">
+                   <span className="text-[8px] text-primary font-black uppercase tracking-[0.4em] animate-pulse">BRIDGE_OK</span>
                 </div>
              </div>
           </footer>

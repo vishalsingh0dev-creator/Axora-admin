@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState, useEffect } from 'react'
@@ -33,7 +32,8 @@ import {
   Terminal,
   Database,
   Monitor,
-  Cpu
+  Cpu,
+  Shield
 } from 'lucide-react'
 import { useCollection, useDoc, useFirestore, useMemoFirebase, addDocumentNonBlocking, setDocumentNonBlocking } from '@/firebase'
 import { collection, query, orderBy, limit, serverTimestamp, doc } from 'firebase/firestore'
@@ -49,7 +49,7 @@ const GaugeWidget = ({ value, label, color }: { value: number, label: string, co
   ]
   return (
     <div className="flex flex-col items-center group w-full">
-      <div className="relative w-full h-24 overflow-hidden flex items-center justify-center">
+      <div className="relative w-full h-20 overflow-hidden flex items-center justify-center">
         <ResponsiveContainer width="100%" height="160%">
           <PieChart>
             <Pie
@@ -70,22 +70,22 @@ const GaugeWidget = ({ value, label, color }: { value: number, label: string, co
             </Pie>
           </PieChart>
         </ResponsiveContainer>
-        <div className="absolute top-10 flex flex-col items-center">
-           <span className="text-xl font-black text-white tracking-tighter italic transition-transform group-hover:scale-110 duration-500">
-             {value}<span className="text-[8px] ml-0.5 opacity-50 font-black">%</span>
+        <div className="absolute top-8 flex flex-col items-center">
+           <span className="text-lg font-black text-white tracking-tighter italic transition-transform group-hover:scale-110 duration-500">
+             {value.toFixed(0)}<span className="text-[8px] ml-0.5 opacity-50 font-black">%</span>
            </span>
         </div>
       </div>
-      <p className="text-[8px] text-muted-foreground font-black uppercase tracking-[0.2em] mt-1">{label}</p>
+      <p className="text-[8px] text-muted-foreground font-black uppercase tracking-[0.2em] mt-0.5">{label}</p>
     </div>
   )
 }
 
 const ResourceBar = ({ label, value, color }: { label: string, value: number, color: string }) => (
-  <div className="w-full space-y-2">
+  <div className="w-full space-y-1.5">
     <div className="flex justify-between items-center">
-      <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">{label}</span>
-      <span className="text-[9px] font-mono text-white opacity-60 font-bold">{value.toFixed(1)}%</span>
+      <span className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">{label}</span>
+      <span className="text-[8px] font-mono text-white opacity-60 font-bold">{value.toFixed(2)}%</span>
     </div>
     <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden relative shadow-inner p-[1px]">
       <div 
@@ -102,15 +102,15 @@ const ResourceBar = ({ label, value, color }: { label: string, value: number, co
 
 const AreaMiniChart = ({ color, data, title, value }: any) => (
   <Card className="glass-card overflow-hidden bg-black border-white/5 group hover:border-white/10 transition-all">
-    <CardContent className="p-5">
-      <div className="flex justify-between items-start mb-3">
+    <CardContent className="p-4">
+      <div className="flex justify-between items-start mb-2">
         <div className="flex items-center gap-2">
-          <div className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: color }} />
-          <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">{title}</span>
+          <div className="w-1 h-1 rounded-full animate-pulse" style={{ background: color }} />
+          <span className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">{title}</span>
         </div>
-        <span className="text-[11px] text-white font-mono font-bold tracking-tight">{value}</span>
+        <span className="text-[10px] text-white font-mono font-bold tracking-tight">{value}</span>
       </div>
-      <div className="h-16 -mx-5 -mb-5">
+      <div className="h-12 -mx-4 -mb-4">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data}>
             <defs>
@@ -123,7 +123,7 @@ const AreaMiniChart = ({ color, data, title, value }: any) => (
               type="monotone" 
               dataKey="val" 
               stroke={color} 
-              strokeWidth={2}
+              strokeWidth={1.5}
               fillOpacity={1} 
               fill={`url(#grad-${title.replace(/\s+/g, '-')})`} 
               isAnimationActive={false}
@@ -176,8 +176,8 @@ export default function DashboardPage() {
     setIsAddNodeOpen(false);
     setNewNode({ name: '', ip: '', port: '8080' });
     toast({
-      title: "MCP BRIDGE INITIALIZED",
-      description: `Targeting node ${newNode.name} at ${newNode.ip}:${newNode.port}`
+      title: "BRIDGE INITIALIZED",
+      description: `Targeting node ${newNode.name}`
     });
   }
 
@@ -208,94 +208,94 @@ export default function DashboardPage() {
   ];
 
   return (
-    <div className="grid grid-cols-12 gap-8 pb-10 animate-in fade-in duration-700">
+    <div className="grid grid-cols-12 gap-6 pb-8 animate-in fade-in duration-700">
       
-      <div className="col-span-12 flex justify-between items-end mb-6">
-        <div className="space-y-2">
+      <div className="col-span-12 flex justify-between items-end mb-4">
+        <div className="space-y-1.5">
           <div className="flex items-center gap-4">
-            <h1 className="text-5xl font-black font-headline tracking-tighter text-white uppercase italic">AXORA STATION CONTROL</h1>
-            <div className="flex items-center gap-2 bg-primary/10 border border-primary/20 px-3 py-1 rounded-full">
-               <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse shadow-[0_0_8px_hsl(var(--primary))]" />
-               <span className="text-[9px] font-black uppercase text-primary tracking-widest">REALTIME STREAM</span>
+            <h1 className="text-3xl font-black font-headline tracking-tighter text-white uppercase italic">AXORA STATION CONTROL</h1>
+            <div className="flex items-center gap-2 bg-primary/10 border border-primary/20 px-2.5 py-0.5 rounded-full">
+               <div className="w-1 h-1 rounded-full bg-primary animate-pulse shadow-[0_0_8px_hsl(var(--primary))]" />
+               <span className="text-[8px] font-black uppercase text-primary tracking-widest">LIVE STREAM</span>
             </div>
           </div>
-          <p className="text-[10px] text-muted-foreground font-black uppercase tracking-[0.5em] flex items-center gap-3">
-            <Terminal className="w-3 h-3" /> NODE CLUSTER STATUS: {serversLoading ? 'INITIALIZING...' : (servers && servers.length > 0 ? 'SYNCHRONIZED' : 'AWAITING NODE')}
+          <p className="text-[9px] text-muted-foreground font-black uppercase tracking-[0.4em] flex items-center gap-2">
+            <Terminal className="w-2.5 h-2.5" /> FLEET STATUS: {serversLoading ? 'SYNCING...' : (servers && servers.length > 0 ? 'SYNCHRONIZED' : 'OFFLINE')}
           </p>
         </div>
         
         <Dialog open={isAddNodeOpen} onOpenChange={setIsAddNodeOpen}>
           <DialogTrigger asChild>
-            <Button className="bg-white text-black hover:bg-white/90 font-black uppercase tracking-[0.2em] px-8 h-14 rounded-2xl shadow-2xl transition-all hover:scale-105 active:scale-95 text-[10px] border-b-4 border-black/10">
-              <PlusCircle className="w-5 h-5 mr-3" /> PROVISION NODE
+            <Button className="bg-white text-black hover:bg-white/90 font-black uppercase tracking-[0.2em] px-6 h-12 rounded-xl shadow-2xl transition-all hover:scale-105 active:scale-95 text-[9px] border-b-2 border-black/10">
+              <PlusCircle className="w-4 h-4 mr-2" /> LINK NODE
             </Button>
           </DialogTrigger>
-          <DialogContent className="glass-card border-white/10 text-white bg-black/95 max-w-lg p-10">
-            <DialogHeader className="mb-8">
-              <DialogTitle className="font-headline font-black uppercase tracking-widest text-2xl italic">BRIDGE CONFIGURATION</DialogTitle>
-              <DialogDescription className="text-[10px] font-black text-primary uppercase tracking-[0.3em] mt-2 opacity-70">Establish secure logical handshake protocol</DialogDescription>
+          <DialogContent className="glass-card border-white/10 text-white bg-black/95 max-w-lg p-8">
+            <DialogHeader className="mb-6">
+              <DialogTitle className="font-headline font-black uppercase tracking-widest text-xl italic">BRIDGE CONFIG</DialogTitle>
+              <DialogDescription className="text-[9px] font-black text-primary uppercase tracking-[0.2em] mt-1 opacity-70">Initialize secure node handshake</DialogDescription>
             </DialogHeader>
-            <div className="space-y-6 py-4">
-              <div className="space-y-3">
-                <Label className="text-[10px] uppercase font-black tracking-widest text-muted-foreground flex items-center gap-2">
-                  <Terminal className="w-3.5 h-3.5" /> NODE IDENTIFIER
+            <div className="space-y-5 py-2">
+              <div className="space-y-2">
+                <Label className="text-[9px] uppercase font-black tracking-widest text-muted-foreground flex items-center gap-2">
+                  <Terminal className="w-3 h-3" /> IDENTIFIER
                 </Label>
                 <Input 
                   placeholder="AX-NODE-PRIME" 
-                  className="glass-card border-white/10 bg-black h-14 text-[12px] font-black uppercase px-6" 
+                  className="glass-card border-white/10 bg-black h-12 text-[11px] font-black uppercase px-4" 
                   value={newNode.name}
                   onChange={(e) => setNewNode({...newNode, name: e.target.value})}
                 />
               </div>
-              <div className="grid grid-cols-12 gap-6">
-                <div className="col-span-8 space-y-3">
-                  <Label className="text-[10px] uppercase font-black tracking-widest text-muted-foreground flex items-center gap-2">
-                    <Network className="w-3.5 h-3.5" /> NETWORK IPv4 / HOST
+              <div className="grid grid-cols-12 gap-5">
+                <div className="col-span-8 space-y-2">
+                  <Label className="text-[9px] uppercase font-black tracking-widest text-muted-foreground flex items-center gap-2">
+                    <Network className="w-3 h-3" /> IPv4 / HOST
                   </Label>
                   <Input 
                     placeholder="127.0.0.1" 
-                    className="glass-card border-white/10 bg-black h-14 text-[12px] font-mono px-6" 
+                    className="glass-card border-white/10 bg-black h-12 text-[11px] font-mono px-4" 
                     value={newNode.ip}
                     onChange={(e) => setNewNode({...newNode, ip: e.target.value})}
                   />
                 </div>
-                <div className="col-span-4 space-y-3">
-                  <Label className="text-[10px] uppercase font-black tracking-widest text-muted-foreground flex items-center gap-2">
-                    <Zap className="w-3.5 h-3.5" /> PORT
+                <div className="col-span-4 space-y-2">
+                  <Label className="text-[9px] uppercase font-black tracking-widest text-muted-foreground flex items-center gap-2">
+                    <Zap className="w-3 h-3" /> PORT
                   </Label>
                   <Input 
                     placeholder="8080" 
-                    className="glass-card border-white/10 bg-black h-14 text-[12px] font-mono px-6" 
+                    className="glass-card border-white/10 bg-black h-12 text-[11px] font-mono px-4" 
                     value={newNode.port}
                     onChange={(e) => setNewNode({...newNode, port: e.target.value})}
                   />
                 </div>
               </div>
             </div>
-            <DialogFooter className="gap-4 mt-10">
-              <Button variant="ghost" onClick={() => setIsAddNodeOpen(false)} className="uppercase font-black text-[10px] text-white/40 tracking-[0.2em] h-14 px-8 hover:text-white">ABORT</Button>
-              <Button onClick={handleAddNode} className="bg-primary hover:bg-primary/90 text-white uppercase font-black text-[10px] px-10 h-14 glow-primary tracking-[0.2em] rounded-xl border-b-4 border-black/20">INITIALIZE BRIDGE</Button>
+            <DialogFooter className="gap-3 mt-8">
+              <Button variant="ghost" onClick={() => setIsAddNodeOpen(false)} className="uppercase font-black text-[9px] text-white/40 tracking-[0.2em] h-12 px-6 hover:text-white">ABORT</Button>
+              <Button onClick={handleAddNode} className="bg-primary hover:bg-primary/90 text-white uppercase font-black text-[9px] px-8 h-12 glow-primary tracking-[0.2em] rounded-lg">SYNC BRIDGE</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
       </div>
 
-      <div className="col-span-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div className="col-span-12 grid grid-cols-1 md:grid-cols-3 gap-6">
         {[
-          { icon: Users, label: 'ACTIVE ENTITIES', value: users?.length.toLocaleString() || '0' },
-          { icon: Server, label: 'CLUSTER FLEET', value: serversLoading ? '---' : `${servers?.length || 0} NODES` },
-          { icon: DollarSign, label: 'FINANCIAL VOLUME', value: `$${totalRevenue.toLocaleString()}` }
+          { icon: Users, label: 'ENTITIES', value: users?.length.toLocaleString() || '0' },
+          { icon: Shield, label: 'NODES', value: serversLoading ? '...' : `${servers?.length || 0}` },
+          { icon: DollarSign, label: 'REVENUE', value: `$${totalRevenue.toLocaleString()}` }
         ].map((item, i) => (
           <Card key={i} className="glass-card bg-black border-white/5 group hover:border-primary/30 transition-all cursor-default">
-            <CardContent className="p-8 flex items-center justify-between relative overflow-hidden">
-               <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full blur-[60px] translate-x-16 -translate-y-16" />
-               <div className="flex items-center gap-6 relative z-10">
-                 <div className="w-14 h-14 rounded-2xl bg-white/5 border border-white/5 flex items-center justify-center text-muted-foreground group-hover:text-primary group-hover:bg-primary/5 group-hover:border-primary/20 transition-all duration-500">
-                    <item.icon className="w-6 h-6" />
+            <CardContent className="p-6 flex items-center justify-between relative overflow-hidden">
+               <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-full blur-[40px] translate-x-12 -translate-y-12" />
+               <div className="flex items-center gap-5 relative z-10">
+                 <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/5 flex items-center justify-center text-muted-foreground group-hover:text-primary group-hover:bg-primary/5 group-hover:border-primary/20 transition-all duration-500">
+                    <item.icon className="w-5 h-5" />
                  </div>
                  <div>
-                    <p className="text-[10px] font-black text-muted-foreground group-hover:text-white transition-colors uppercase tracking-[0.3em]">{item.label}</p>
-                    <p className="text-2xl font-black text-white tracking-tighter mt-1 italic uppercase">{item.value}</p>
+                    <p className="text-[9px] font-black text-muted-foreground group-hover:text-white transition-colors uppercase tracking-[0.2em]">{item.label}</p>
+                    <p className="text-xl font-black text-white tracking-tighter mt-0.5 italic uppercase">{item.value}</p>
                  </div>
                </div>
             </CardContent>
@@ -303,20 +303,21 @@ export default function DashboardPage() {
         ))}
       </div>
 
-      <div className="col-span-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div className="lg:col-span-4 space-y-8">
+      <div className="col-span-12 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-4 space-y-6">
           <Card className="glass-card p-0 bg-black border-white/5 relative overflow-hidden flex flex-col">
-             <div className="p-6 border-b border-white/5">
-               <span className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em]">HARDWARE TELEMETRY</span>
+             <div className="p-4 border-b border-white/5 flex justify-between items-center">
+               <span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.3em]">HARDWARE TELEMETRY</span>
+               <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
              </div>
-             <CardContent className="p-10 space-y-12">
-                <div className="grid grid-cols-3 gap-6">
+             <CardContent className="p-8 space-y-10">
+                <div className="grid grid-cols-3 gap-4">
                   <GaugeWidget value={latestCpu} label="CPU" color="hsl(var(--primary))" />
                   <GaugeWidget value={latestMemory} label="MEMORY" color="hsl(var(--secondary))" />
                   <GaugeWidget value={latestGpu} label="GPU" color="hsl(var(--accent))" />
                 </div>
                 
-                <div className="space-y-6 pt-6 border-t border-white/5">
+                <div className="space-y-4 pt-4 border-t border-white/5">
                    <ResourceBar label="CPU COMPUTE" value={latestCpu} color="hsl(var(--primary))" />
                    <ResourceBar label="MEMORY BUFFER" value={latestMemory} color="hsl(var(--secondary))" />
                    <ResourceBar label="GPU ACCELERATION" value={latestGpu} color="hsl(var(--accent))" />
@@ -324,44 +325,46 @@ export default function DashboardPage() {
              </CardContent>
           </Card>
 
-          <div className="grid grid-cols-1 gap-6">
-            <AreaMiniChart title="NETWORK INGRESS" color="hsl(var(--secondary))" data={miniData} value="0.00 MB/s" />
-            <AreaMiniChart title="NODE THROUGHPUT" color="hsl(var(--accent))" data={miniData} value="0.00 GB/s" />
+          <div className="grid grid-cols-1 gap-4">
+            <AreaMiniChart title="INGRESS SIGNAL" color="hsl(var(--secondary))" data={miniData} value="0.00 MB/s" />
+            <AreaMiniChart title="NODE OUTPUT" color="hsl(var(--accent))" data={miniData} value="0.00 GB/s" />
           </div>
         </div>
 
-        <div className="lg:col-span-4 space-y-8">
-          <Card className="glass-card p-8 bg-black border-white/5">
-            <div className="flex items-center justify-between mb-8 pb-4 border-b border-white/5">
-              <h3 className="text-[10px] font-black tracking-[0.5em] uppercase text-muted-foreground">LOGICAL POLICIES</h3>
-              <div className="w-2 h-2 rounded-full bg-primary animate-pulse shadow-[0_0_8px_hsl(var(--primary))]" />
+        <div className="lg:col-span-4 space-y-6">
+          <Card className="glass-card p-6 bg-black border-white/5">
+            <div className="flex items-center justify-between mb-6 pb-3 border-b border-white/5">
+              <h3 className="text-[9px] font-black tracking-[0.4em] uppercase text-muted-foreground">SYSTEM POLICIES</h3>
+              <div className="flex gap-1.5">
+                {[1,2,3].map(i => <div key={i} className="w-1 h-1 rounded-full bg-primary/20" />)}
+              </div>
             </div>
-            <div className="space-y-4">
+            <div className="space-y-3">
               {systemToggles.map((item) => {
                 const status = config?.[item.id] || false;
                 return (
-                  <div key={item.id} className="flex items-center justify-between p-5 rounded-2xl bg-white/3 border border-white/5 hover:border-primary/20 hover:bg-primary/5 transition-all cursor-pointer group" onClick={() => toggleConfig(item.id, status)}>
-                    <div className="flex items-center gap-5">
-                      <div className={`w-3 h-3 rounded-full transition-all duration-500 ${status ? `${item.accent} shadow-[0_0_15px_${item.accent}]` : 'bg-white/10'}`} />
+                  <div key={item.id} className="flex items-center justify-between p-4 rounded-xl bg-white/3 border border-white/5 hover:border-primary/20 hover:bg-primary/5 transition-all cursor-pointer group" onClick={() => toggleConfig(item.id, status)}>
+                    <div className="flex items-center gap-4">
+                      <div className={`w-2 h-2 rounded-full transition-all duration-500 ${status ? `${item.accent} shadow-[0_0_12px_${item.accent}]` : 'bg-white/10'}`} />
                       <div className="flex flex-col">
-                        <span className="text-[11px] font-black tracking-[0.1em] uppercase text-white group-hover:text-primary transition-colors italic">{item.label}</span>
-                        <span className="text-[8px] text-muted-foreground font-black uppercase tracking-widest mt-0.5">{status ? 'OPERATIONAL' : 'DEACTIVATED'}</span>
+                        <span className="text-[10px] font-black tracking-[0.1em] uppercase text-white group-hover:text-primary transition-colors italic">{item.label}</span>
+                        <span className="text-[7px] text-muted-foreground font-black uppercase tracking-widest mt-0.5">{status ? 'ACTIVE' : 'OFF'}</span>
                       </div>
                     </div>
-                    <Switch checked={status} onCheckedChange={() => toggleConfig(item.id, status)} className="data-[state=checked]:bg-primary h-6 w-11" />
+                    <Switch checked={status} onCheckedChange={() => toggleConfig(item.id, status)} className="scale-75 data-[state=checked]:bg-primary" />
                   </div>
                 );
               })}
             </div>
           </Card>
 
-          <Card className="glass-card p-8 h-[300px] flex flex-col bg-black border-white/5">
-            <div className="flex justify-between items-center mb-6">
-              <div className="flex items-center gap-3">
-                <Database className="w-5 h-5 text-secondary" />
-                <span className="text-[10px] font-black text-white uppercase tracking-[0.3em]">MEMORY SATURATION</span>
+          <Card className="glass-card p-6 h-[250px] flex flex-col bg-black border-white/5">
+            <div className="flex justify-between items-center mb-4">
+              <div className="flex items-center gap-2">
+                <Database className="w-4 h-4 text-secondary" />
+                <span className="text-[9px] font-black text-white uppercase tracking-[0.2em]">MEMORY BUFFER</span>
               </div>
-              <Badge className="bg-secondary/10 text-secondary border-none text-[8px] font-black uppercase px-2 py-0.5">STREAMING</Badge>
+              <Badge className="bg-secondary/10 text-secondary border-none text-[7px] font-black uppercase px-2 py-0.5">LIVE</Badge>
             </div>
             <div className="flex-1 -mx-4">
               {saturationData.length > 0 ? (
@@ -375,51 +378,51 @@ export default function DashboardPage() {
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.02)" />
                     <XAxis dataKey="x" hide />
-                    <YAxis axisLine={false} tickLine={false} tick={{fill: 'rgba(255,255,255,0.2)', fontSize: 10, fontWeight: 900}} />
+                    <YAxis axisLine={false} tickLine={false} tick={{fill: 'rgba(255,255,255,0.2)', fontSize: 9, fontWeight: 900}} />
                     <Area type="monotone" dataKey="y" stroke="hsl(var(--secondary))" strokeWidth={2} fill="url(#satGrad)" isAnimationActive={false} />
                   </AreaChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="h-full flex flex-col items-center justify-center gap-4 opacity-30">
-                  <Activity className="w-10 h-10 animate-pulse" />
-                  <span className="text-[10px] text-muted-foreground uppercase tracking-[0.5em]">SYNCHRONIZING...</span>
+                <div className="h-full flex flex-col items-center justify-center gap-3 opacity-20">
+                  <Activity className="w-8 h-8 animate-pulse" />
+                  <span className="text-[9px] text-muted-foreground uppercase tracking-[0.4em]">SYNCING...</span>
                 </div>
               )}
             </div>
           </Card>
         </div>
 
-        <div className="lg:col-span-4 space-y-8">
-          <Card className="glass-card p-10 h-[200px] bg-black border-white/5 flex items-center justify-center group overflow-hidden relative">
+        <div className="lg:col-span-4 space-y-6">
+          <Card className="glass-card p-8 h-[180px] bg-black border-white/5 flex items-center justify-center group overflow-hidden relative">
              <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity" />
              <div className="text-center relative z-10">
-                <Monitor className="w-10 h-10 text-muted-foreground/10 mx-auto mb-4 group-hover:text-primary transition-colors group-hover:scale-110 duration-500" />
-                <p className="text-[10px] text-muted-foreground font-black uppercase tracking-[0.5em] italic">VISUALIZER ENGINE</p>
-                <p className="text-[9px] text-primary font-black uppercase tracking-widest mt-2 animate-pulse">AWAITING BRIDGE SIGNAL</p>
+                <Monitor className="w-8 h-8 text-muted-foreground/10 mx-auto mb-3 group-hover:text-primary transition-colors group-hover:scale-110 duration-500" />
+                <p className="text-[9px] text-muted-foreground font-black uppercase tracking-[0.4em] italic leading-none">VISUALIZER ENGINE</p>
+                <p className="text-[8px] text-primary font-black uppercase tracking-widest mt-1.5 animate-pulse">AWAITING SIGNAL</p>
              </div>
           </Card>
 
-          <Card className="glass-card p-8 bg-black border-white/5">
-            <div className="space-y-5">
+          <Card className="glass-card p-6 bg-black border-white/5">
+            <div className="space-y-4">
               <div className="flex justify-between items-end">
                  <div className="flex flex-col">
-                   <span className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">SIGNAL INTEGRITY</span>
-                   <span className="text-[8px] text-primary uppercase font-black tracking-widest mt-1">MASTER HANDSHAKE</span>
+                   <span className="text-[9px] font-black uppercase tracking-[0.2em] text-muted-foreground">SIGNAL INTEGRITY</span>
+                   <span className="text-[7px] text-primary uppercase font-black tracking-widest mt-0.5">BRIDGE SYNC</span>
                  </div>
-                 <span className="text-xl font-black text-white italic">{servers && servers.length > 0 ? '100%' : '0%'}</span>
+                 <span className="text-lg font-black text-white italic">{servers && servers.length > 0 ? '100%' : '0%'}</span>
               </div>
-              <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden p-[1px] border border-white/5 shadow-inner">
-                 <div className="h-full bg-emerald-500 rounded-full transition-all duration-1000 shadow-[0_0_15px_#10b981]" style={{ width: servers && servers.length > 0 ? `100%` : `0%` }} />
+              <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden p-[1px] border border-white/5">
+                 <div className="h-full bg-emerald-500 rounded-full transition-all duration-1000 shadow-[0_0_12px_#10b981]" style={{ width: servers && servers.length > 0 ? `100%` : `0%` }} />
               </div>
             </div>
           </Card>
 
-          <Card className="glass-card p-8 h-[280px] relative bg-black border-white/5 overflow-hidden">
-            <div className="absolute top-8 left-1/2 -translate-x-1/2 text-center z-10">
-               <span className="text-3xl font-black text-white tracking-tighter italic drop-shadow-md">{servers && servers.length > 0 ? '2.4ms' : '0.0ms'}</span>
-               <p className="text-[9px] text-primary uppercase tracking-[0.4em] font-black mt-1">RESPONSE LATENCY</p>
+          <Card className="glass-card p-6 h-[230px] relative bg-black border-white/5 overflow-hidden">
+            <div className="absolute top-6 left-1/2 -translate-x-1/2 text-center z-10">
+               <span className="text-2xl font-black text-white tracking-tighter italic drop-shadow-md">{servers && servers.length > 0 ? '2.4ms' : '0.0ms'}</span>
+               <p className="text-[8px] text-primary uppercase tracking-[0.3em] font-black mt-0.5">RESPONSE LAG</p>
             </div>
-            <div className="h-full pt-16 -mx-4">
+            <div className="h-full pt-12 -mx-4">
               {multiLineData.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={multiLineData}>
@@ -428,8 +431,8 @@ export default function DashboardPage() {
                   </LineChart>
                 </ResponsiveContainer>
               ) : (
-                <div className="h-full flex flex-col items-center justify-center opacity-10">
-                  <Zap className="w-12 h-12" />
+                <div className="h-full flex flex-col items-center justify-center opacity-5">
+                  <Zap className="w-10 h-10" />
                 </div>
               )}
             </div>
