@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState } from 'react'
@@ -30,8 +29,8 @@ export default function SettingsPage() {
     <div className="space-y-8 max-w-[1200px] mx-auto animate-in slide-in-from-bottom-4 duration-700">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-4xl font-black font-headline tracking-tighter text-white uppercase italic">FLEET MATRIX</h1>
-          <p className="text-muted-foreground text-[10px] font-black uppercase tracking-[0.3em] mt-1">Global Axora Sentinel Configuration</p>
+          <h1 className="text-4xl font-black font-headline tracking-tighter text-white uppercase italic">AXORA STATION CONTROL</h1>
+          <p className="text-muted-foreground text-[10px] font-black uppercase tracking-[0.3em] mt-1">Global Station Matrix Configuration</p>
         </div>
         <div className="flex items-center gap-4">
           <Button variant="ghost" className="hover:bg-white/5 border border-white/5 text-[10px] font-black uppercase tracking-widest h-11 px-6">
@@ -78,7 +77,7 @@ export default function SettingsPage() {
                    </div>
                    <div className="space-y-3">
                       <Label className="text-[10px] uppercase font-black text-muted-foreground tracking-widest">Local Node IP/Port</Label>
-                      <Input defaultValue="127.0.0.1:9002" className="glass-card bg-black h-12 border-white/10 font-mono text-xs text-white" />
+                      <Input defaultValue="127.0.0.1:8080" className="glass-card bg-black h-12 border-white/10 font-mono text-xs text-white" />
                    </div>
                  </div>
                  <div className="space-y-3">
@@ -170,7 +169,7 @@ export default function SettingsPage() {
                   <div className="flex justify-between items-center">
                     <div className="space-y-1">
                       <h4 className="font-black text-lg uppercase italic flex items-center gap-3 text-white">
-                        <Database className="w-5 h-5 text-secondary" /> Memory Buffer Overflow
+                        <Database className="w-5 h-5 text-secondary" /> MEMORY Buffer Overflow
                       </h4>
                       <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">Engage auxiliary pool upon reaching limit</p>
                     </div>
