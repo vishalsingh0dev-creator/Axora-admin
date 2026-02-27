@@ -1,0 +1,395 @@
+{
+  "entities": {
+    "AdminLoginEvent": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AdminLoginEvent",
+      "type": "object",
+      "description": "Records each successful or failed login attempt by an administrator to the Axora Sentinel control center for audit and analytics purposes.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the AdminLoginEvent entity."
+        },
+        "adminIdentifier": {
+          "type": "string",
+          "description": "Identifier for the administrator, provided by the external authentication system. (Relationship: External Admin 1:N AdminLoginEvent)"
+        },
+        "loginDateTime": {
+          "type": "string",
+          "description": "Timestamp of the login attempt.",
+          "format": "date-time"
+        },
+        "ipAddress": {
+          "type": "string",
+          "description": "IP address from which the login attempt originated."
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the login attempt (e.g., 'success', 'failure')."
+        },
+        "userAgent": {
+          "type": "string",
+          "description": "User-agent string of the client browser/application."
+        }
+      },
+      "required": [
+        "id",
+        "adminIdentifier",
+        "loginDateTime",
+        "ipAddress",
+        "status"
+      ]
+    },
+    "Server": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Server",
+      "type": "object",
+      "description": "Represents a server managed by the Axora Sentinel control center, allowing for status monitoring and control.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Server entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Human-readable name of the server."
+        },
+        "ipAddress": {
+          "type": "string",
+          "description": "IP address or hostname of the server."
+        },
+        "port": {
+          "type": "number",
+          "description": "Port number used for server communication, if applicable."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description or purpose of the server."
+        },
+        "status": {
+          "type": "string",
+          "description": "Current operational status of the server (e.g., 'online', 'offline', 'starting', 'stopping', 'maintenance')."
+        },
+        "lastStatusUpdate": {
+          "type": "string",
+          "description": "Timestamp of the last known status update.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "ipAddress",
+        "status",
+        "lastStatusUpdate"
+      ]
+    },
+    "ClientUser": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ClientUser",
+      "type": "object",
+      "description": "Represents a user of the application(s) managed by Axora Sentinel, distinct from the admin user. Used for tracking active users, subscriptions, and login analytics.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ClientUser entity."
+        },
+        "username": {
+          "type": "string",
+          "description": "Unique username of the client user."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the client user.",
+          "format": "email"
+        },
+        "registrationDate": {
+          "type": "string",
+          "description": "Timestamp when the client user registered.",
+          "format": "date-time"
+        },
+        "lastLoginDate": {
+          "type": "string",
+          "description": "Timestamp of the client user's last successful login.",
+          "format": "date-time"
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Indicates if the user account is currently active."
+        }
+      },
+      "required": [
+        "id",
+        "username",
+        "email",
+        "registrationDate",
+        "isActive"
+      ]
+    },
+    "ClientUserLoginEvent": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ClientUserLoginEvent",
+      "type": "object",
+      "description": "Records login attempts by client users to the applications managed by Axora Sentinel, for analytics and activity tracking.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ClientUserLoginEvent."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the ClientUser who attempted to log in. (Relationship: ClientUser 1:N ClientUserLoginEvent)"
+        },
+        "loginDateTime": {
+          "type": "string",
+          "description": "Timestamp of the login attempt.",
+          "format": "date-time"
+        },
+        "ipAddress": {
+          "type": "string",
+          "description": "IP address from which the login attempt originated."
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the login attempt (e.g., 'success', 'failure')."
+        },
+        "userAgent": {
+          "type": "string",
+          "description": "User-agent string of the client browser/application."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "loginDateTime",
+        "ipAddress",
+        "status"
+      ]
+    },
+    "SubscriptionPlan": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SubscriptionPlan",
+      "type": "object",
+      "description": "Defines the different subscription plans available to client users.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the SubscriptionPlan entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the subscription plan (e.g., 'Basic', 'Premium')."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the plan's features and benefits."
+        },
+        "price": {
+          "type": "number",
+          "description": "Monthly or annual price of the subscription plan."
+        },
+        "currency": {
+          "type": "string",
+          "description": "Currency code for the price (e.g., 'USD', 'EUR')."
+        },
+        "durationMonths": {
+          "type": "number",
+          "description": "Duration of the subscription in months, if applicable (e.g., 1 for monthly, 12 for yearly)."
+        },
+        "features": {
+          "type": "array",
+          "description": "List of features included in this subscription plan.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "price",
+        "currency"
+      ]
+    },
+    "Subscription": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Subscription",
+      "type": "object",
+      "description": "Tracks individual client user subscriptions to a specific plan.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Subscription entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the ClientUser who owns this subscription. (Relationship: ClientUser 1:N Subscription)"
+        },
+        "planId": {
+          "type": "string",
+          "description": "Reference to the SubscriptionPlan this subscription is for. (Relationship: SubscriptionPlan 1:N Subscription)"
+        },
+        "startDate": {
+          "type": "string",
+          "description": "Date when the subscription became active.",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "Date when the subscription is set to expire or was cancelled.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "Current status of the subscription (e.g., 'active', 'cancelled', 'expired', 'trial')."
+        },
+        "autoRenew": {
+          "type": "boolean",
+          "description": "Indicates if the subscription is set to auto-renew."
+        },
+        "lastPaymentDate": {
+          "type": "string",
+          "description": "Timestamp of the last successful payment for this subscription.",
+          "format": "date-time"
+        },
+        "nextRenewalDate": {
+          "type": "string",
+          "description": "Expected date for the next payment/renewal.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "planId",
+        "startDate",
+        "status"
+      ]
+    },
+    "RevenueTransaction": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "RevenueTransaction",
+      "type": "object",
+      "description": "Records individual financial transactions related to subscriptions, used for calculating revenue metrics.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the RevenueTransaction entity."
+        },
+        "subscriptionId": {
+          "type": "string",
+          "description": "Reference to the Subscription this transaction is associated with. (Relationship: Subscription 1:N RevenueTransaction)"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the ClientUser involved in this transaction. (Relationship: ClientUser 1:N RevenueTransaction)"
+        },
+        "amount": {
+          "type": "number",
+          "description": "The monetary amount of the transaction."
+        },
+        "currency": {
+          "type": "string",
+          "description": "Currency code for the transaction amount (e.g., 'USD', 'EUR')."
+        },
+        "transactionDate": {
+          "type": "string",
+          "description": "Timestamp when the transaction occurred.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the transaction (e.g., 'completed', 'pending', 'failed', 'refunded')."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "description": "Method used for the payment (e.g., 'credit_card', 'paypal', 'bank_transfer')."
+        }
+      },
+      "required": [
+        "id",
+        "subscriptionId",
+        "userId",
+        "amount",
+        "currency",
+        "transactionDate",
+        "status"
+      ]
+    },
+    "ServerMetricSnapshot": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ServerMetricSnapshot",
+      "type": "object",
+      "description": "Stores periodic snapshots of server performance metrics for historical analysis and trend visualization.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ServerMetricSnapshot entity."
+        },
+        "serverId": {
+          "type": "string",
+          "description": "Reference to the Server for which these metrics were recorded. (Relationship: Server 1:N ServerMetricSnapshot)"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp when the metric snapshot was taken.",
+          "format": "date-time"
+        },
+        "cpuUsagePercent": {
+          "type": "number",
+          "description": "Percentage of CPU utilization at the time of the snapshot (0-100)."
+        },
+        "ramUsagePercent": {
+          "type": "number",
+          "description": "Percentage of RAM utilization at the time of the snapshot (0-100)."
+        },
+        "gpuUsagePercent": {
+          "type": "number",
+          "description": "Percentage of GPU utilization at the time of the snapshot (0-100), if applicable."
+        },
+        "networkInBytesPerSec": {
+          "type": "number",
+          "description": "Incoming network traffic in bytes per second at the time of the snapshot."
+        },
+        "networkOutBytesPerSec": {
+          "type": "number",
+          "description": "Outgoing network traffic in bytes per second at the time of the snapshot."
+        }
+      },
+      "required": [
+        "id",
+        "serverId",
+        "timestamp",
+        "cpuUsagePercent",
+        "ramUsagePercent"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/admins/{adminUid}",
+        "definition": {
+          "entityName": "Admin",
+          "schema": {
+            "$ref": "#/backend/entities/Admin"
+          },
+          "description": "This collection stores the profiles of authorized administrators (owners) for the Axora Sentinel control center. Each document's ID is the Firebase Authentication UID of an administrator, and its existence grants administrative access. This denormalized structure enables Authorization Independence for role-based access control. Includes minimal admin profile details (e.g., email, name, role).",
+          "params": [
+            {
+              "name": "adminUid",
+              "description": "The Firebase Authentication User ID (UID) of the administrator, serving as the document ID for their role entry."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The application's core data (servers, client users, subscriptions, revenue, and all login events) is managed by a FastAPI backend and persisted in MongoDB, as per the user's requirements. Firestore's role in this architecture is specifically to implement a robust **owner-only Database Access Control (DBAC)** system for the Electron-based Axora Admin Control Center itself.\n\nTo achieve 'owner-only' secure admin authentication with Firebase, a mechanism to identify authorized administrators (owners) is essential. None of the explicitly provided application data entities (`AdminLoginEvent`, `Server`, `ClientUser`, etc.) are designed to represent an 'Admin' as a persistent role or profile for Firebase authorization. Therefore, a **conceptual 'Admin' entity** is implicitly required for Firestore to manage these roles.\n\nOur design creates a dedicated top-level collection, `/admins`, to store documents representing these authorized administrators. Each document's ID (`adminUid`) will correspond directly to the Firebase Authentication User ID (UID) of an administrator. The mere existence of a document in this collection signifies that the associated UID is an authorized administrator.\n\n**Authorization Independence (CRITICAL):** This structure ensures authorization independence. Security rules can verify admin status by checking if `request.auth.uid` matches the `adminUid` in the path, or by using `exists(/databases/$(database)/documents/admins/$(request.auth.uid))` to check for general admin privileges. This completely eliminates hierarchical dependencies and `get()` calls in rules, making them simple, atomic, and easy to debug.\n\n**QAPs (Rules are not Filters):** For list operations, this structure allows for clear QAPs. For instance, to let an authenticated admin view a list of other admins, a rule like `allow list: if exists(/databases/$(database)/documents/admins/$(request.auth.uid));` would be applied. This rule enforces that only *actual* administrators can query the `/admins` collection, thus ensuring that unauthorized queries are entirely blocked at the server level, rather than being filtered on the client.\n\nThis segregation and direct mapping of Firebase UIDs to roles in Firestore provides a secure, scalable, and debuggable foundation for the control center's access management, while deferring all other data management to the FastAPI/MongoDB backend as specified."
+  }
+}

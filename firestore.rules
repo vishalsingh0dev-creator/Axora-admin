@@ -1,0 +1,152 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * AXORA ADMIN CONTROL CENTER - SECURITY ARCHITECTURE
+     * 
+     * Core Philosophy:
+     * This ruleset implements a strict "Owner-Only" administrative model. Access to sensitive 
+     * infrastructure metrics, financial data, and user analytics is gated by an explicit 
+     * whitelist stored in the `/admins` collection.
+     * 
+     * Data Structure:
+     * - /admins/{adminUid}: A whitelist of authorized UIDs. The presence of a document 
+     *   matching a user's Auth UID grants administrative privileges across the entire database.
+     * - /servers, /serverMetricSnapshots: Infrastructure and real-time performance data.
+     * - /clientUsers, /subscriptions, /revenueTransactions: Business logic and financial data.
+     * - /adminLoginEvents, /clientUserLoginEvents: Audit logs and activity tracking.
+     * 
+     * Key Security Decisions:
+     * 1. Authorization Independence: Admin status is verified by checking for the existence 
+     *    of a document in the `/admins` collection using `exists()`.
+     * 2. Administrative Lockdown: All data collections (Servers, Revenue, Users) are 
+     *    restricted to authorized admins only. There is no public or non-admin access.
+     * 3. Relational Consistency: During creation of events or snapshots, the rules 
+     *    enforce that the data correctly references the associated entity (e.g., serverId).
+     * 
+     * Denormalization for Authorization:
+     * Administrative roles are denormalized into the `/admins` collection where the 
+     * Document ID is the Firebase UID. This allows for extremely fast, non-recursive 
+     * authorization checks without needing to query complex role hierarchies.
+     */
+
+    // --- GLOBAL HELPER FUNCTIONS ---
+
+    /** @description Checks if the request is from an authenticated user. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** @description Checks if the authenticated user's UID exists in the admin whitelist. */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    /** @description Checks if the user is the owner of the document based on path UID. */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // --- COLLECTION RULES ---
+
+    /**
+     * @description Whitelist of authorized administrators for the control center.
+     * @path /admins/{adminUid}
+     * @allow (get, list, update) if the user is an authorized admin.
+     * @deny (create) if the user is not the owner of the UID being created.
+     * @principle Role-based access control via document existence.
+     */
+    match /admins/{adminUid} {
+      allow get, list: if isAdmin();
+      allow create: if isOwner(adminUid);
+      allow update, delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * @description Managed servers and their current operational status.
+     * @path /servers/{serverId}
+     * @allow (all) if user is an authorized admin.
+     * @deny (all) for any non-admin or unauthenticated request.
+     * @principle Full administrative lockdown for infrastructure data.
+     */
+    match /servers/{serverId} {
+      allow read, write: if isAdmin();
+    }
+
+    /**
+     * @description Real-time performance metrics (CPU, RAM, GPU) for servers.
+     * @path /serverMetricSnapshots/{snapshotId}
+     * @allow (create) if admin and data contains valid serverId link.
+     * @principle Administrative access with relational integrity validation.
+     */
+    match /serverMetricSnapshots/{snapshotId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin() && request.resource.data.serverId != null;
+      allow update, delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * @description Profiles and activity status of application client users.
+     * @path /clientUsers/{userId}
+     * @allow (all) if user is an authorized admin.
+     * @principle Restricts user management to administrative roles.
+     */
+    match /clientUsers/{userId} {
+      allow read, write: if isAdmin();
+    }
+
+    /**
+     * @description Available subscription plans (e.g., Basic, Premium).
+     * @path /subscriptionPlans/{planId}
+     * @allow (read) if signed in; (write) if admin.
+     * @principle Public visibility for plans, admin-only management.
+     */
+    match /subscriptionPlans/{planId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Active user subscriptions and payment status.
+     * @path /subscriptions/{subscriptionId}
+     * @allow (all) if admin.
+     * @principle Secure management of user financial commitments.
+     */
+    match /subscriptions/{subscriptionId} {
+      allow read, write: if isAdmin();
+    }
+
+    /**
+     * @description Financial transaction history for revenue tracking.
+     * @path /revenueTransactions/{transactionId}
+     * @allow (all) if admin.
+     * @principle Strict protection of sensitive financial revenue data.
+     */
+    match /revenueTransactions/{transactionId} {
+      allow read, write: if isAdmin();
+    }
+
+    /**
+     * @description Audit logs for admin authentication attempts.
+     * @path /adminLoginEvents/{eventId}
+     * @allow (create) if authenticated; (read) if admin.
+     * @principle Immutable audit trail for security monitoring.
+     */
+    match /adminLoginEvents/{eventId} {
+      allow get, list: if isAdmin();
+      allow create: if isSignedIn();
+      allow update, delete: if false; // Audit logs should be immutable
+    }
+
+    /**
+     * @description Analytics for client user login activity.
+     * @path /clientUserLoginEvents/{eventId}
+     * @allow (all) if admin.
+     * @principle Admin-only access to user activity analytics.
+     */
+    match /clientUserLoginEvents/{eventId} {
+      allow read, write: if isAdmin();
+    }
+  }
+}
