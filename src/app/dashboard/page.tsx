@@ -33,7 +33,8 @@ import {
   Network,
   Terminal,
   Database,
-  Monitor
+  Monitor,
+  Cpu
 } from 'lucide-react'
 import { useCollection, useDoc, useFirestore, useMemoFirebase, addDocumentNonBlocking, setDocumentNonBlocking } from '@/firebase'
 import { collection, query, orderBy, limit, serverTimestamp, doc } from 'firebase/firestore'
@@ -49,7 +50,7 @@ const GaugeWidget = ({ value, label, color }: { value: number, label: string, co
   ]
   return (
     <div className="flex flex-col items-center">
-      <div className="relative w-32 h-24 overflow-hidden">
+      <div className="relative w-40 h-32 overflow-hidden flex items-center justify-center">
         <ResponsiveContainer width="100%" height="200%">
           <PieChart>
             <Pie
@@ -58,8 +59,8 @@ const GaugeWidget = ({ value, label, color }: { value: number, label: string, co
               cy="50%"
               startAngle={180}
               endAngle={0}
-              innerRadius={48}
-              outerRadius={68}
+              innerRadius={58}
+              outerRadius={78}
               paddingAngle={0}
               dataKey="value"
               stroke="none"
@@ -69,8 +70,8 @@ const GaugeWidget = ({ value, label, color }: { value: number, label: string, co
             </Pie>
           </PieChart>
         </ResponsiveContainer>
-        <div className="absolute bottom-0 left-0 right-0 flex flex-col justify-center items-center h-full">
-           <span className="text-2xl font-black text-white leading-none mt-4">{value}%</span>
+        <div className="absolute bottom-4 flex flex-col items-center">
+           <span className="text-3xl font-black text-white tracking-tighter italic">{value}%</span>
         </div>
       </div>
       <p className="text-[10px] text-muted-foreground font-black text-center uppercase tracking-[0.2em] mt-2">{label}</p>
