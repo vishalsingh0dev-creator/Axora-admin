@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarFooter, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar'
-import { LayoutDashboard, Shield, ListTodo, Wallet, Settings, Bell, Search, Menu, User, Cpu } from 'lucide-react'
+import { LayoutDashboard, Shield, ListTodo, Wallet, Settings, Bell, User, Cpu } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -78,25 +78,31 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <main className="flex-1 flex flex-col h-screen overflow-hidden">
           <header className="flex h-20 items-center px-10 justify-between bg-black/40 backdrop-blur-xl border-b border-white/5">
              <div className="flex items-center gap-12">
-                <div className="flex items-center gap-8 text-sm font-medium text-muted-foreground">
-                  <span className="text-foreground border-b-2 border-primary pb-1">Nodes</span>
-                  <span className="hover:text-foreground cursor-pointer transition-colors">Clusters</span>
-                  <span className="hover:text-foreground cursor-pointer transition-colors">Storage</span>
-                  <span className="hover:text-foreground cursor-pointer transition-colors">Edge</span>
+                {/* Top menu items removed as per request */}
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse glow-emerald-500" />
+                  <span className="text-[10px] font-black uppercase tracking-widest text-emerald-500">System Live</span>
                 </div>
              </div>
              
-             <div className="flex items-center gap-6">
-                <Search className="w-5 h-5 text-muted-foreground hover:text-foreground cursor-pointer" />
-                <div className="relative cursor-pointer">
-                  <Bell className="w-5 h-5 text-muted-foreground hover:text-foreground" />
-                  <Badge className="absolute -top-1.5 -right-1.5 w-4 h-4 p-0 flex items-center justify-center bg-primary text-[8px] border-none">12</Badge>
+             <div className="flex items-center gap-8">
+                <div className="relative cursor-pointer group">
+                  <Bell className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" />
+                  <Badge className="absolute -top-1.5 -right-1.5 w-4 h-4 p-0 flex items-center justify-center bg-primary text-[8px] border-none animate-bounce">
+                    12
+                  </Badge>
                 </div>
-                <Avatar className="w-10 h-10 border-2 border-primary/20 glow-primary cursor-pointer">
-                  <AvatarImage src="https://picsum.photos/seed/admin1/100/100" />
-                  <AvatarFallback><User /></AvatarFallback>
-                </Avatar>
-                <Menu className="w-6 h-6 text-muted-foreground hover:text-foreground cursor-pointer" />
+                
+                <div className="flex items-center gap-4 cursor-pointer group">
+                  <div className="flex flex-col items-end group-data-[collapsible=icon]:hidden">
+                    <span className="text-xs font-bold text-white leading-tight">Admin Sentinel</span>
+                    <span className="text-[9px] text-primary font-black uppercase tracking-tighter">Chief Architect</span>
+                  </div>
+                  <Avatar className="w-10 h-10 border-2 border-primary/20 glow-primary transition-transform group-hover:scale-105">
+                    <AvatarImage src="https://picsum.photos/seed/admin1/100/100" />
+                    <AvatarFallback><User className="w-5 h-5" /></AvatarFallback>
+                  </Avatar>
+                </div>
              </div>
           </header>
 
