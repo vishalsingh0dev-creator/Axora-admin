@@ -1,4 +1,3 @@
-
 "use client"
 
 import React from 'react'
@@ -105,7 +104,7 @@ export default function DashboardPage() {
   const snapshotsQuery = useMemoFirebase(() => query(collection(firestore, 'serverMetricSnapshots'), orderBy('timestamp', 'desc'), limit(10)), [firestore]);
   const { data: snapshots } = useCollection(snapshotsQuery);
 
-  const miniData = snapshots?.map(s => ({ val: s.cpuUsagePercent })).reverse() || [
+  const miniData = snapshots?.map(s => ({ val: s.cpuUsagePercent || 0 })).reverse() || [
     { val: 0 }, { val: 0 }, { val: 0 }
   ];
 
@@ -117,9 +116,9 @@ export default function DashboardPage() {
     { name: 'Fri', a: 80, b: 60, c: 40 },
   ]
 
-  const growthData = snapshots?.map((s, i) => ({ x: i, y: s.ramUsagePercent })) || [];
+  const growthData = snapshots?.map((s, i) => ({ x: i, y: s.ramUsagePercent || 0 })) || [];
 
-  const multiLineData = snapshots?.map((s, i) => ({ x: i, v1: s.cpuUsagePercent, v2: s.ramUsagePercent })) || [];
+  const multiLineData = snapshots?.map((s, i) => ({ x: i, v1: s.cpuUsagePercent || 0, v2: s.ramUsagePercent || 0 })) || [];
 
   return (
     <div className="grid grid-cols-12 gap-8 max-w-[1600px] mx-auto pb-8 animate-in fade-in duration-700">
