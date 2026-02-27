@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState, useEffect } from 'react'
@@ -90,7 +89,7 @@ const AreaMiniChart = ({ color, data, title, value }: any) => (
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data}>
             <defs>
-              <linearGradient id={`grad-${title}`} x1="0" y1="0" x2="0" y2="1">
+              <linearGradient id={`grad-${title.replace(/\s+/g, '-')}`} x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor={color} stopOpacity={0.4}/>
                 <stop offset="95%" stopColor={color} stopOpacity={0}/>
               </linearGradient>
@@ -101,7 +100,7 @@ const AreaMiniChart = ({ color, data, title, value }: any) => (
               stroke={color} 
               strokeWidth={2}
               fillOpacity={1} 
-              fill={`url(#grad-${title})`} 
+              fill={`url(#grad-${title.replace(/\s+/g, '-')})`} 
               isAnimationActive={false}
             />
           </AreaChart>
@@ -219,7 +218,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Top Stats */}
-      <div className="col-span-12 grid grid-cols-3 gap-8">
+      <div className="col-span-12 grid grid-cols-1 md:grid-cols-3 gap-8">
         {[
           { icon: Users, label: 'Active User Base', value: users?.length.toLocaleString() || '0' },
           { icon: Server, label: 'Fleet Capacity', value: serversLoading ? '...' : `${servers?.length || 0} Nodes` },
@@ -243,8 +242,8 @@ export default function DashboardPage() {
       </div>
 
       {/* Dashboard Grid */}
-      <div className="col-span-12 grid grid-cols-3 gap-8">
-        <div className="col-span-1 space-y-8">
+      <div className="col-span-12 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="space-y-8">
           <Card className="glass-card p-8">
              <div className="flex justify-around items-center">
                 <GaugeWidget value={latestCpu} label="CPU CLUSTER" color="hsl(var(--primary))" />
@@ -258,7 +257,7 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="col-span-1 space-y-8">
+        <div className="space-y-8">
           <Card className="glass-card p-6 space-y-6">
             <div className="flex items-center justify-between">
               <h3 className="text-[10px] font-black tracking-widest uppercase text-muted-foreground">Sentinel Control</h3>
@@ -313,7 +312,7 @@ export default function DashboardPage() {
           </Card>
         </div>
 
-        <div className="col-span-1 space-y-8">
+        <div className="space-y-8">
           <Card className="glass-card p-6 h-[220px]">
              <div className="h-full">
                 <ResponsiveContainer width="100%" height="100%">
