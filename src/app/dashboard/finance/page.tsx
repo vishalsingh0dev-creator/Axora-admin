@@ -25,20 +25,26 @@ export default function FinancePage() {
 
   const isLoading = isTransactionsLoading || isSubsLoading
 
-  // Dynamic calculations (strictly empty first)
+  // Dynamic SaaS KPI Calculations
   const totalRevenue = transactions?.reduce((acc, curr) => acc + (curr.amount || 0), 0) || 0
   const activeSubs = subscriptions?.filter(s => s.status === 'active').length || 0
   
-  const revenueData = transactions?.map(t => ({ 
+  // Monthly goal target (Example: $80k)
+  const monthlyGoal = 80000 
+  const currentMonthRevenue = transactions?.filter(t => {
+    const d = new Date(t.transactionDate)
+    const now = new Date()
+    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()
+  }).reduce((acc, curr) => acc + (curr.amount || 0), 0) || 0
+  
+  const goalSaturation = monthlyGoal > 0 ? (currentMonthRevenue / monthlyGoal) * 100 : 0
+  const arr = currentMonthRevenue * 12
+  const aov = transactions && transactions.length > 0 ? totalRevenue / transactions.length : 0
+
+  const revenueData = transactions?.slice(0, 12).map(t => ({ 
     month: new Date(t.transactionDate).toLocaleDateString(undefined, { month: 'short' }), 
     amount: t.amount 
   })).reverse() || []
-
-  // SaaS KPI Logic
-  const arr = totalRevenue * 12
-  const aov = activeSubs > 0 ? totalRevenue / activeSubs : 0
-  const monthlyGoal = 80000 // $80k Target
-  const goalSaturation = monthlyGoal > 0 ? (totalRevenue / monthlyGoal) * 100 : 0
 
   return (
     <div className="space-y-8 max-w-[1600px] mx-auto animate-in fade-in duration-700">
@@ -62,7 +68,7 @@ export default function FinancePage() {
         <StatCard 
           title="Avg Order Value" 
           value={isLoading ? "---" : `$${aov.toFixed(2)}`} 
-          subValue="Per active customer" 
+          subValue="Per transaction" 
           icon={DollarSign} 
           trend="neutral" 
           accentColor="bg-secondary/10 text-secondary"
@@ -70,7 +76,7 @@ export default function FinancePage() {
         <StatCard 
           title="Monthly Goal" 
           value={isLoading ? "---" : `${goalSaturation.toFixed(1)}%`} 
-          subValue={`$${totalRevenue.toLocaleString()} / $${monthlyGoal.toLocaleString()}`} 
+          subValue={`$${currentMonthRevenue.toLocaleString()} / $${monthlyGoal.toLocaleString()}`} 
           icon={Target} 
           trend="neutral" 
           accentColor="bg-emerald-500/10 text-emerald-500"
@@ -141,6 +147,18 @@ export default function FinancePage() {
             <div className="h-[300px] flex flex-col items-center justify-center">
                {isLoading ? (
                 <Loader2 className="w-8 h-8 animate-spin text-primary" />
+              ) : activeSubs > 0 ? (
+                <div className="text-center space-y-6">
+                  <div className="relative">
+                    <div className="w-32 h-32 rounded-full border-4 border-primary shadow-[0_0_20px_hsl(var(--primary)/0.2)] flex items-center justify-center">
+                       <span className="text-3xl font-black text-white">{activeSubs}</span>
+                    </div>
+                  </div>
+                  <div>
+                    <p className="text-[10px] text-muted-foreground font-black uppercase tracking-[0.2em]">Active Subscriptions</p>
+                    <p className="text-[8px] text-primary font-black uppercase tracking-widest mt-1">Real-time sync active</p>
+                  </div>
+                </div>
               ) : (
                 <div className="text-center space-y-6">
                   <div className="relative">
@@ -157,15 +175,19 @@ export default function FinancePage() {
               )}
             </div>
             <div className="space-y-3 mt-6">
-              {['Enterprise', 'Pro', 'Standard'].map((plan, i) => (
-                <div key={plan} className="flex items-center justify-between p-3 rounded-xl bg-white/3 border border-white/5">
-                   <div className="flex items-center gap-3">
-                      <div className={`w-2 h-2 rounded-full ${i === 0 ? 'bg-primary shadow-[0_0_8px_hsl(var(--primary))]' : i === 1 ? 'bg-accent' : 'bg-secondary'}`} />
-                      <span className="text-[10px] font-black uppercase text-white tracking-widest">{plan}</span>
-                   </div>
-                   <span className="text-[10px] font-black text-muted-foreground">0%</span>
-                </div>
-              ))}
+              {['Enterprise', 'Pro', 'Standard'].map((plan, i) => {
+                const count = subscriptions?.filter(s => s.status === 'active' && s.planId === plan.toLowerCase()).length || 0
+                const percent = activeSubs > 0 ? Math.round((count / activeSubs) * 100) : 0
+                return (
+                  <div key={plan} className="flex items-center justify-between p-3 rounded-xl bg-white/3 border border-white/5">
+                     <div className="flex items-center gap-3">
+                        <div className={`w-2 h-2 rounded-full ${i === 0 ? 'bg-primary shadow-[0_0_8px_hsl(var(--primary))]' : i === 1 ? 'bg-accent' : 'bg-secondary'}`} />
+                        <span className="text-[10px] font-black uppercase text-white tracking-widest">{plan}</span>
+                     </div>
+                     <span className="text-[10px] font-black text-muted-foreground">{percent}%</span>
+                  </div>
+                )
+              })}
             </div>
           </CardContent>
         </Card>
