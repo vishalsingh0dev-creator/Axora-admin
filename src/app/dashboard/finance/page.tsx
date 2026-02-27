@@ -4,65 +4,76 @@
 import React from 'react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { StatCard } from '@/components/dashboard/stat-card'
-import { DollarSign, TrendingUp, CreditCard, BarChart3, PieChart, Loader2 } from 'lucide-react'
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, PieChart as RechartsPieChart, Pie } from 'recharts'
+import { DollarSign, TrendingUp, CreditCard, BarChart3, PieChart, Loader2, Target, Percent } from 'lucide-react'
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase'
 import { collection, query, limit, orderBy } from 'firebase/firestore'
 
 export default function FinancePage() {
   const db = useFirestore()
   
-  // Real-time financial telemetry
+  // Real-time financial telemetry from Firestore bridge
   const transactionsQuery = useMemoFirebase(() => query(
     collection(db, 'revenueTransactions'), 
     orderBy('transactionDate', 'desc'),
     limit(100)
   ), [db])
-  const { data: transactions, isLoading } = useCollection(transactionsQuery)
+  const { data: transactions, isLoading: isTransactionsLoading } = useCollection(transactionsQuery)
 
-  // Subscriptions for plan mix
   const subscriptionsQuery = useMemoFirebase(() => collection(db, 'subscriptions'), [db])
-  const { data: subscriptions } = useCollection(subscriptionsQuery)
+  const { data: subscriptions, isLoading: isSubsLoading } = useCollection(subscriptionsQuery)
 
-  // Dynamic calculations (initial states)
+  const isLoading = isTransactionsLoading || isSubsLoading
+
+  // Dynamic calculations (strictly empty first)
+  const totalRevenue = transactions?.reduce((acc, curr) => acc + (curr.amount || 0), 0) || 0
+  const activeSubs = subscriptions?.filter(s => s.status === 'active').length || 0
+  
   const revenueData = transactions?.map(t => ({ 
     month: new Date(t.transactionDate).toLocaleDateString(undefined, { month: 'short' }), 
     amount: t.amount 
   })).reverse() || []
 
-  const totalRevenue = transactions?.reduce((acc, curr) => acc + (curr.amount || 0), 0) || 0
-  
+  // SaaS KPI Logic
+  const arr = totalRevenue * 12
+  const aov = activeSubs > 0 ? totalRevenue / activeSubs : 0
+  const monthlyGoal = 80000 // $80k Target
+  const goalSaturation = monthlyGoal > 0 ? (totalRevenue / monthlyGoal) * 100 : 0
+
   return (
     <div className="space-y-8 max-w-[1600px] mx-auto animate-in fade-in duration-700">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard 
           title="Annual Recurring Revenue" 
-          value={isLoading ? "---" : `$${(totalRevenue * 12).toLocaleString()}`} 
-          subValue="Projected Yield" 
+          value={isLoading ? "---" : `$${arr.toLocaleString()}`} 
+          subValue="+0% YoY" 
           icon={TrendingUp} 
           trend="neutral" 
+          accentColor="bg-primary/10 text-primary"
         />
         <StatCard 
-          title="Active Subscriptions" 
-          value={isLoading ? "---" : (subscriptions?.length || 0)} 
-          subValue="Verified logical units" 
-          icon={PieChart} 
+          title="Churn Rate" 
+          value={isLoading ? "---" : "0.0%"} 
+          subValue="-0.0% from last month" 
+          icon={Percent} 
           trend="neutral" 
-          accentColor="bg-emerald-500/10 text-emerald-500" 
+          accentColor="bg-accent/10 text-accent" 
         />
         <StatCard 
-          title="Total Node Revenue" 
-          value={isLoading ? "---" : `$${totalRevenue.toLocaleString()}`} 
-          subValue="Gross bridge volume" 
+          title="Avg Order Value" 
+          value={isLoading ? "---" : `$${aov.toFixed(2)}`} 
+          subValue="Per active customer" 
           icon={DollarSign} 
           trend="neutral" 
+          accentColor="bg-secondary/10 text-secondary"
         />
         <StatCard 
-          title="Goal Saturation" 
-          value={isLoading ? "---" : "0%"} 
-          subValue="$0 / $0 target" 
-          icon={BarChart3} 
+          title="Monthly Goal" 
+          value={isLoading ? "---" : `${goalSaturation.toFixed(1)}%`} 
+          subValue={`$${totalRevenue.toLocaleString()} / $${monthlyGoal.toLocaleString()}`} 
+          icon={Target} 
           trend="neutral" 
+          accentColor="bg-emerald-500/10 text-emerald-500"
         />
       </div>
 
@@ -70,7 +81,7 @@ export default function FinancePage() {
         <Card className="glass-card lg:col-span-2 bg-black/40">
           <CardHeader>
             <CardTitle className="font-headline text-white uppercase italic text-xl tracking-tighter">FINANCIAL TELEMETRY STREAM</CardTitle>
-            <CardDescription className="text-[10px] uppercase font-black tracking-[0.3em] text-muted-foreground">Real-time revenue synchronization</CardDescription>
+            <CardDescription className="text-[10px] uppercase font-black tracking-[0.3em] text-muted-foreground">SaaS Revenue Synchronization</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="h-[400px] flex items-center justify-center">
@@ -123,8 +134,8 @@ export default function FinancePage() {
 
         <Card className="glass-card bg-black/40">
           <CardHeader>
-            <CardTitle className="font-headline text-white uppercase italic text-xl tracking-tighter">PLAN DISTRIBUTION</CardTitle>
-            <CardDescription className="text-[10px] uppercase font-black tracking-[0.3em] text-muted-foreground">Active logical profile mix</CardDescription>
+            <CardTitle className="font-headline text-white uppercase italic text-xl tracking-tighter">SUBSCRIPTION MIX</CardTitle>
+            <CardDescription className="text-[10px] uppercase font-black tracking-[0.3em] text-muted-foreground">Active logical profile distribution</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="h-[300px] flex flex-col items-center justify-center">
@@ -149,7 +160,7 @@ export default function FinancePage() {
               {['Enterprise', 'Pro', 'Standard'].map((plan, i) => (
                 <div key={plan} className="flex items-center justify-between p-3 rounded-xl bg-white/3 border border-white/5">
                    <div className="flex items-center gap-3">
-                      <div className={`w-2 h-2 rounded-full ${i === 0 ? 'bg-primary shadow-[0_0_8px_hsl(var(--primary))]' : 'bg-white/10'}`} />
+                      <div className={`w-2 h-2 rounded-full ${i === 0 ? 'bg-primary shadow-[0_0_8px_hsl(var(--primary))]' : i === 1 ? 'bg-accent' : 'bg-secondary'}`} />
                       <span className="text-[10px] font-black uppercase text-white tracking-widest">{plan}</span>
                    </div>
                    <span className="text-[10px] font-black text-muted-foreground">0%</span>

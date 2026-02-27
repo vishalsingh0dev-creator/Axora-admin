@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState, useEffect } from 'react'
@@ -14,7 +15,6 @@ import {
   XAxis, 
   YAxis, 
   CartesianGrid, 
-  Tooltip,
   PieChart,
   Pie,
   Cell,
@@ -31,9 +31,6 @@ import {
   ShieldCheck, 
   Zap,
   Loader2,
-  Terminal,
-  Network,
-  Database,
   Layers
 } from 'lucide-react'
 import { useCollection, useFirestore, useMemoFirebase, addDocumentNonBlocking } from '@/firebase'
@@ -122,15 +119,12 @@ export default function DashboardPage() {
     setIsMounted(true);
   }, []);
   
-  // Real-time server fleet
   const serversQuery = useMemoFirebase(() => query(collection(db, 'servers'), limit(20)), [db]);
   const { data: servers, isLoading: serversLoading } = useCollection(serversQuery);
 
-  // Real-time metrics
   const snapshotsQuery = useMemoFirebase(() => query(collection(db, 'serverMetricSnapshots'), orderBy('timestamp', 'desc'), limit(15)), [db]);
   const { data: snapshots } = useCollection(snapshotsQuery);
 
-  // Stats
   const usersQuery = useMemoFirebase(() => query(collection(db, 'clientUsers')), [db]);
   const { data: users } = useCollection(usersQuery);
 
@@ -142,7 +136,6 @@ export default function DashboardPage() {
       ipAddress: newNode.ip,
       port: parseInt(newNode.port),
       status: 'online',
-      type: 'mcp-node',
       lastStatusUpdate: new Date().toISOString(),
       createdAt: serverTimestamp()
     });
@@ -151,7 +144,7 @@ export default function DashboardPage() {
     setNewNode({ name: '', ip: '', port: '8080' });
     toast({
       title: "Node Provisioned",
-      description: `Target ${newNode.name} linked via ${newNode.ip}:${newNode.port}`
+      description: `SaaS Bridge linked via ${newNode.ip}:${newNode.port}`
     });
   }
 
@@ -170,28 +163,28 @@ export default function DashboardPage() {
       
       <div className="col-span-12 flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-4xl font-black font-headline tracking-tighter text-white uppercase italic">AXORA SENTINEL</h1>
+          <h1 className="text-4xl font-black font-headline tracking-tighter text-white uppercase italic">SENTINEL CORE</h1>
           <div className="flex items-center gap-2 mt-1">
              <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse shadow-[0_0_8px_hsl(var(--primary))]" />
-             <p className="text-[10px] text-muted-foreground font-black uppercase tracking-[0.4em]">Fleet Telemetry v4.2</p>
+             <p className="text-[10px] text-muted-foreground font-black uppercase tracking-[0.4em]">SaaS SaaS Telemetry v1.0</p>
           </div>
         </div>
         
         <Dialog open={isAddNodeOpen} onOpenChange={setIsAddNodeOpen}>
           <DialogTrigger asChild>
             <Button className="bg-white text-black hover:bg-white/90 font-black uppercase tracking-widest px-8 h-12 rounded-2xl shadow-xl transition-all hover:scale-105 active:scale-95">
-              <PlusCircle className="w-5 h-5 mr-3" /> Link MCP Node
+              <PlusCircle className="w-5 h-5 mr-3" /> Link SaaS Node
             </Button>
           </DialogTrigger>
           <DialogContent className="glass-card border-white/10 text-white bg-black/95">
             <DialogHeader>
-              <DialogTitle className="font-headline font-black uppercase tracking-widest text-xl">Target Configuration</DialogTitle>
+              <DialogTitle className="font-headline font-black uppercase tracking-widest text-xl">SaaS Node Configuration</DialogTitle>
             </DialogHeader>
             <div className="space-y-6 py-4">
               <div className="space-y-2">
                 <Label className="text-[10px] uppercase font-black tracking-widest text-muted-foreground">Logical Identifier</Label>
                 <Input 
-                  placeholder="AX-SENTINEL-NODE-ALPHA" 
+                  placeholder="SAAS-NODE-01" 
                   className="glass-card border-white/10 bg-black h-12" 
                   value={newNode.name}
                   onChange={(e) => setNewNode({...newNode, name: e.target.value})}
@@ -199,7 +192,7 @@ export default function DashboardPage() {
               </div>
               <div className="grid grid-cols-3 gap-4">
                 <div className="col-span-2 space-y-2">
-                  <Label className="text-[10px] uppercase font-black tracking-widest text-muted-foreground">Network IPv4</Label>
+                  <Label className="text-[10px] uppercase font-black tracking-widest text-muted-foreground">Network IPv4 / Host</Label>
                   <Input 
                     placeholder="127.0.0.1" 
                     className="glass-card border-white/10 bg-black h-12" 
@@ -220,29 +213,27 @@ export default function DashboardPage() {
             </div>
             <DialogFooter>
               <Button variant="ghost" onClick={() => setIsAddNodeOpen(false)} className="uppercase font-black text-[10px] text-white/50">Abort</Button>
-              <Button onClick={handleAddNode} className="bg-primary hover:bg-primary/90 text-white uppercase font-black text-[10px] px-8 h-12 glow-primary">Initialize Node</Button>
+              <Button onClick={handleAddNode} className="bg-primary hover:bg-primary/90 text-white uppercase font-black text-[10px] px-8 h-12 glow-primary">Initialize Bridge</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
       </div>
 
-      {/* Primary KPI Stream */}
       <div className="col-span-12 grid grid-cols-1 md:grid-cols-3 gap-6">
         {[
-          { icon: Users, label: 'Active User Pulse', value: users?.length.toLocaleString() || '0' },
-          { icon: Server, label: 'MCP Node Fleet', value: serversLoading ? '---' : `${servers?.length || 0} ACTIVE` },
-          { icon: DollarSign, label: 'Monthly Revenue', value: '$0.00' }
+          { icon: Users, label: 'Active SaaS Pulse', value: users?.length.toLocaleString() || '0' },
+          { icon: Server, label: 'SaaS Node Fleet', value: serversLoading ? '---' : `${servers?.length || 0} ACTIVE` },
+          { icon: DollarSign, label: 'Monthly Volume', value: '$0.00' }
         ].map((item, i) => (
           <Card key={i} className="glass-card bg-black/40 border-white/5 hover:border-primary/40 group overflow-hidden">
             <CardContent className="p-6 flex items-center justify-between relative">
-               <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full -mr-16 -mt-16 blur-3xl opacity-0 group-hover:opacity-100 transition-opacity" />
                <div className="flex items-center gap-5 relative z-10">
                  <div className="p-3.5 rounded-2xl bg-white/5 text-muted-foreground group-hover:text-primary transition-all duration-500 transform group-hover:rotate-12">
                     <item.icon className="w-6 h-6" />
                  </div>
                  <div>
                     <p className="text-[10px] font-black text-muted-foreground group-hover:text-white transition-colors uppercase tracking-[0.2em]">{item.label}</p>
-                    <p className="text-[8px] text-primary font-black uppercase tracking-widest mt-0.5 animate-pulse">Syncing Stream</p>
+                    <p className="text-[8px] text-primary font-black uppercase tracking-widest mt-0.5 animate-pulse">Syncing Bridge</p>
                  </div>
                </div>
                <Badge className="bg-white/5 text-white border-white/10 rounded-xl px-4 py-1.5 text-xs font-black shadow-inner relative z-10">{item.value}</Badge>
@@ -251,10 +242,7 @@ export default function DashboardPage() {
         ))}
       </div>
 
-      {/* Visual Analytics Grid */}
       <div className="col-span-12 grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
-        {/* Resource Gauges */}
         <div className="lg:col-span-4 space-y-6">
           <Card className="glass-card p-6 bg-black/40">
              <div className="grid grid-cols-2 gap-4">
@@ -267,20 +255,19 @@ export default function DashboardPage() {
           </Card>
 
           <div className="grid grid-cols-1 gap-6">
-            <AreaMiniChart title="INGRESS TRAFFIC" color="#00d2ff" data={miniData} value="MCP Linked" />
-            <AreaMiniChart title="DISK THROUGHPUT" color="#ff007a" data={miniData} value="12.4 GB/s" />
+            <AreaMiniChart title="INGRESS TRAFFIC" color="#00d2ff" data={miniData} value="SaaS Linked" />
+            <AreaMiniChart title="DISK THROUGHPUT" color="#ff007a" data={miniData} value="0.0 GB/s" />
           </div>
         </div>
 
-        {/* Sentinel Core Controls */}
         <div className="lg:col-span-4 space-y-6">
           <Card className="glass-card p-6 space-y-5 bg-black/40">
             <div className="flex items-center justify-between pb-2 border-b border-white/5">
-              <h3 className="text-[10px] font-black tracking-[0.3em] uppercase text-muted-foreground">Sentinel Control</h3>
-              <Badge variant="outline" className="text-[8px] uppercase font-black border-primary text-primary">MCP Bridged</Badge>
+              <h3 className="text-[10px] font-black tracking-[0.3em] uppercase text-muted-foreground">SaaS Sentinel</h3>
+              <Badge variant="outline" className="text-[8px] uppercase font-black border-primary text-primary">Bridge Active</Badge>
             </div>
             {[
-              { label: 'FIREWALL SHIELD', status: true, icon: ShieldCheck, accent: 'bg-emerald-500' },
+              { label: 'SaaS FIREWALL', status: true, icon: ShieldCheck, accent: 'bg-emerald-500' },
               { label: 'GPU ACCELERATION', status: true, icon: Activity, accent: 'bg-primary' },
               { label: 'AUTO-SCALE ENGINE', status: false, icon: Zap, accent: 'bg-secondary' },
               { label: 'MAINTENANCE MODE', status: false, icon: Layers, accent: 'bg-accent' }
@@ -297,7 +284,7 @@ export default function DashboardPage() {
 
           <Card className="glass-card p-6 h-[280px] flex flex-col bg-black/40">
             <div className="flex justify-between items-center mb-6">
-              <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Resource Saturation</span>
+              <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">SaaS Saturation</span>
               <Badge className="bg-primary/10 text-primary border-none text-[8px] font-black">LIVE</Badge>
             </div>
             <div className="flex-1 -mx-4">
@@ -333,12 +320,11 @@ export default function DashboardPage() {
           </Card>
         </div>
 
-        {/* Global Node distribution / Latency */}
         <div className="lg:col-span-4 space-y-6">
           <Card className="glass-card p-6 h-[200px] bg-black/40">
              <div className="h-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={[{n:'M',a:40,b:30,c:20},{n:'T',a:30,b:20,c:10},{n:'W',a:60,b:40,c:30},{n:'T',a:20,b:15,c:25},{n:'F',a:80,b:60,c:40}]}>
+                  <BarChart data={[{n:'M',a:0,b:0,c:0}]}>
                     <Bar dataKey="a" fill="hsl(var(--primary))" radius={[3, 3, 0, 0]} />
                     <Bar dataKey="b" fill="hsl(var(--accent))" radius={[3, 3, 0, 0]} />
                     <Bar dataKey="c" fill="hsl(var(--secondary))" radius={[3, 3, 0, 0]} />
@@ -351,11 +337,11 @@ export default function DashboardPage() {
             <div className="space-y-4">
               <div className="space-y-2">
                 <div className="flex justify-between">
-                   <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Local Bridge Integrity</span>
-                   <span className="text-xs font-black text-white">98.4%</span>
+                   <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">SaaS Bridge Integrity</span>
+                   <span className="text-xs font-black text-white">0.0%</span>
                 </div>
                 <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
-                   <div className="h-full bg-emerald-500 transition-all duration-1000 shadow-[0_0_10px_#10b981]" style={{ width: `98.4%` }} />
+                   <div className="h-full bg-emerald-500 transition-all duration-1000 shadow-[0_0_10px_#10b981]" style={{ width: `0%` }} />
                 </div>
               </div>
             </div>
@@ -397,7 +383,6 @@ export default function DashboardPage() {
             </div>
           </Card>
         </div>
-
       </div>
     </div>
   )

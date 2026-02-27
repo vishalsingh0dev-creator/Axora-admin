@@ -3,7 +3,7 @@
 
 import React, { useEffect } from 'react'
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarFooter, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar'
-import { LayoutDashboard, Shield, ListTodo, Wallet, Settings, Bell, User, Cpu, LogOut, ShieldAlert, Radio, Activity } from 'lucide-react'
+import { LayoutDashboard, Shield, ListTodo, Wallet, Settings, Bell, Radio, Activity, LogOut, ShieldAlert } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -20,7 +20,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const auth = useAuth()
   const db = useFirestore()
 
-  // Real-time check for admin authorization
   const adminDocRef = useMemoFirebase(() => user ? doc(db, 'admins', user.uid) : null, [db, user])
   const { data: adminProfile, isLoading: isAdminLoading } = useDoc(adminDocRef)
 
@@ -31,11 +30,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }, [user, isUserLoading, router])
 
   const navItems = [
-    { title: 'Fleet Overview', icon: LayoutDashboard, href: '/dashboard' },
+    { title: 'SaaS Core', icon: LayoutDashboard, href: '/dashboard' },
     { title: 'User Registry', icon: Shield, href: '/dashboard/users' },
     { title: 'Audit Sentinel', icon: ListTodo, href: '/dashboard/logs' },
     { title: 'Finance Core', icon: Wallet, href: '/dashboard/finance' },
-    { title: 'Fleet Policy', icon: Settings, href: '/dashboard/settings' },
+    { title: 'System Policy', icon: Settings, href: '/dashboard/settings' },
   ]
 
   const handleLogout = async () => {
@@ -66,7 +65,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </div>
         <h1 className="text-4xl font-black font-headline tracking-tighter text-white uppercase italic mb-3">NODE UNAUTHORIZED</h1>
         <p className="text-muted-foreground text-sm max-w-sm mb-10 leading-relaxed font-medium">
-          Logical identity <span className="text-primary">{user.email}</span> is not whitelisted in the Axora Sentinel Administrative Pool. Contact the Root Node for bridge authorization.
+          Logical identity <span className="text-primary">{user.email}</span> is not whitelisted in the Axora Sentinel Administrative Pool.
         </p>
         <div className="flex gap-4">
           <Button variant="outline" onClick={handleLogout} className="glass-card border-white/10 text-xs font-black uppercase h-12 px-8">
@@ -91,7 +90,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               </div>
               <div className="flex flex-col group-data-[collapsible=icon]:hidden">
                 <span className="font-headline font-black text-lg tracking-tighter leading-none">SENTINEL</span>
-                <span className="text-[9px] text-primary font-black uppercase tracking-widest mt-0.5">Control v4.2</span>
+                <span className="text-[9px] text-primary font-black uppercase tracking-widest mt-0.5">SaaS Core v1.0</span>
               </div>
             </div>
           </SidebarHeader>
@@ -123,8 +122,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     <div className="w-14 h-14 rounded-full border-2 border-primary/20 p-1 mb-4 flex items-center justify-center">
                        <Activity className="w-6 h-6 text-primary animate-pulse" />
                     </div>
-                    <span className="text-2xl font-black font-headline tracking-tighter">98.4%</span>
-                    <span className="text-[9px] text-muted-foreground font-black uppercase tracking-[0.2em] mt-1">Uptime Pulse</span>
+                    <span className="text-2xl font-black font-headline tracking-tighter">0.0%</span>
+                    <span className="text-[9px] text-muted-foreground font-black uppercase tracking-[0.2em] mt-1">SaaS Uptime</span>
                   </div>
                </div>
                <button 
@@ -142,15 +141,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
              <div className="flex items-center gap-12">
                 <div className="flex items-center gap-3 px-4 py-2 rounded-2xl bg-white/3 border border-white/5">
                   <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse glow-emerald" />
-                  <span className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-500">System Live</span>
+                  <span className="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-500">SaaS Live</span>
                 </div>
              </div>
              
              <div className="flex items-center gap-8">
                 <div className="relative cursor-pointer group transition-transform active:scale-95">
-                  <div className="absolute -inset-2 bg-primary/10 rounded-full opacity-0 group-hover:opacity-100 transition-opacity blur-md" />
                   <Bell className="w-5 h-5 text-muted-foreground group-hover:text-white transition-colors relative" />
-                  <Badge className="absolute -top-1.5 -right-1.5 w-4 h-4 p-0 flex items-center justify-center bg-primary text-[8px] border-none font-black animate-bounce shadow-[0_0_10px_hsl(var(--primary))]">
+                  <Badge className="absolute -top-1.5 -right-1.5 w-4 h-4 p-0 flex items-center justify-center bg-primary text-[8px] border-none font-black shadow-[0_0_10px_hsl(var(--primary))]">
                     0
                   </Badge>
                 </div>
@@ -158,7 +156,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 <div className="flex items-center gap-5 cursor-pointer group pl-6 border-l border-white/5">
                   <div className="flex flex-col items-end group-data-[collapsible=icon]:hidden">
                     <span className="text-xs font-black text-white leading-none uppercase italic">{user?.email?.split('@')[0] || 'Admin'}</span>
-                    <span className="text-[9px] text-primary font-black uppercase tracking-tighter mt-1">Root Operator</span>
+                    <span className="text-[9px] text-primary font-black uppercase tracking-tighter mt-1">SaaS Owner</span>
                   </div>
                   <Avatar className="w-12 h-12 border border-white/10 ring-2 ring-primary/20 glow-primary transition-all duration-500 group-hover:ring-primary/50 group-hover:scale-105 rounded-2xl">
                     <AvatarImage src={`https://picsum.photos/seed/${user?.uid}/100/100`} />
