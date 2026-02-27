@@ -27,12 +27,11 @@ import {
   DollarSign, 
   Activity, 
   Cpu, 
-  Plus, 
-  ShieldCheck, 
-  Zap, 
   PlusCircle, 
   Terminal,
-  Loader2
+  Loader2,
+  ShieldCheck,
+  Zap
 } from 'lucide-react'
 import { useCollection, useFirestore, useMemoFirebase, addDocumentNonBlocking } from '@/firebase'
 import { collection, query, orderBy, limit } from 'firebase/firestore'
@@ -41,7 +40,6 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useToast } from '@/hooks/use-toast'
 
-// Custom components to match the specific look
 const GaugeWidget = ({ value, label, color }: { value: number, label: string, color: string }) => {
   const data = [
     { value: value },
@@ -70,11 +68,10 @@ const GaugeWidget = ({ value, label, color }: { value: number, label: string, co
           </PieChart>
         </ResponsiveContainer>
         <div className="absolute bottom-0 left-0 right-0 flex justify-center items-end h-full">
-           <span className="text-2xl font-black mb-1">{value}%</span>
+           <span className="text-2xl font-black mb-1 text-white">{value}%</span>
         </div>
       </div>
       <p className="text-[10px] text-muted-foreground font-bold text-center uppercase tracking-widest mt-2">{label}</p>
-      <p className="text-[8px] text-muted-foreground/50 text-center uppercase tracking-tighter mt-1">Live Telemetry</p>
     </div>
   )
 }
@@ -120,9 +117,13 @@ export default function DashboardPage() {
   const serversQuery = useMemoFirebase(() => query(collection(db, 'servers'), limit(20)), [db]);
   const { data: servers, isLoading: serversLoading } = useCollection(serversQuery);
 
-  // Real-time snapshots
-  const snapshotsQuery = useMemoFirebase(() => query(collection(db, 'serverMetricSnapshots'), orderBy('timestamp', 'desc'), limit(10)), [db]);
+  // Real-time metrics
+  const snapshotsQuery = useMemoFirebase(() => query(collection(db, 'serverMetricSnapshots'), orderBy('timestamp', 'desc'), limit(12)), [db]);
   const { data: snapshots } = useCollection(snapshotsQuery);
+
+  // Stats
+  const usersQuery = useMemoFirebase(() => query(collection(db, 'clientUsers')), [db]);
+  const { data: users } = useCollection(usersQuery);
 
   const handleAddNode = () => {
     if (!newNode.name || !newNode.ip) return;
@@ -139,27 +140,21 @@ export default function DashboardPage() {
     setIsAddNodeOpen(false);
     setNewNode({ name: '', ip: '' });
     toast({
-      title: "Node Provisioned",
+      title: "Node Initialized",
       description: `New server ${newNode.name} added to cluster.`
     });
   }
 
-  const miniData = snapshots?.map(s => ({ val: s.cpuUsagePercent || 0 })).reverse() || Array(10).fill({ val: 0 });
-  const barData = [
-    { name: 'Mon', a: 40, b: 30, c: 20 },
-    { name: 'Tue', a: 30, b: 20, c: 10 },
-    { name: 'Wed', a: 60, b: 40, c: 30 },
-    { name: 'Thu', a: 20, b: 15, c: 25 },
-    { name: 'Fri', a: 80, b: 60, c: 40 },
-  ]
-
+  const latestCpu = snapshots?.[0]?.cpuUsagePercent || 0;
+  const latestRam = snapshots?.[0]?.ramUsagePercent || 0;
+  
+  const miniData = snapshots?.map(s => ({ val: s.cpuUsagePercent || 0 })).reverse() || [];
   const growthData = snapshots?.map((s, i) => ({ x: i, y: s.ramUsagePercent || 0 })) || [];
   const multiLineData = snapshots?.map((s, i) => ({ x: i, v1: s.cpuUsagePercent || 0, v2: s.ramUsagePercent || 0 })) || [];
 
   return (
     <div className="grid grid-cols-12 gap-8 max-w-[1600px] mx-auto pb-8 animate-in fade-in duration-700">
       
-      {/* Header with Actions */}
       <div className="col-span-12 flex justify-between items-center mb-4">
         <div>
           <h1 className="text-3xl font-black font-headline tracking-tighter text-white uppercase">FLEET OVERVIEW</h1>
@@ -207,7 +202,7 @@ export default function DashboardPage() {
       {/* Top Stats */}
       <div className="col-span-12 grid grid-cols-3 gap-8">
         {[
-          { icon: Users, label: 'Active User Base', value: '14,282' },
+          { icon: Users, label: 'Active User Base', value: users?.length.toLocaleString() || '0' },
           { icon: Server, label: 'Fleet Capacity', value: serversLoading ? '...' : `${servers?.length || 0} Nodes` },
           { icon: DollarSign, label: 'Monthly Revenue', value: '$84.5k' }
         ].map((item, i) => (
@@ -233,8 +228,8 @@ export default function DashboardPage() {
         <div className="col-span-1 space-y-8">
           <Card className="glass-card p-8">
              <div className="flex justify-around items-center">
-                <GaugeWidget value={snapshots?.[0]?.cpuUsagePercent || 0} label="CPU CLUSTER" color="hsl(var(--primary))" />
-                <GaugeWidget value={snapshots?.[0]?.ramUsagePercent || 0} label="RAM BUFFER" color="hsl(var(--accent))" />
+                <GaugeWidget value={latestCpu} label="CPU CLUSTER" color="hsl(var(--primary))" />
+                <GaugeWidget value={latestRam} label="RAM BUFFER" color="hsl(var(--accent))" />
              </div>
           </Card>
 
@@ -258,7 +253,7 @@ export default function DashboardPage() {
               <div key={i} className="flex items-center justify-between p-4 rounded-2xl bg-white/5 border border-white/5 hover:border-white/10 transition-all cursor-pointer group">
                 <div className="flex items-center gap-4">
                   <div className={`w-2 h-2 rounded-full ${item.status ? 'bg-secondary animate-pulse glow-secondary' : 'bg-white/20'}`} />
-                  <span className="text-[10px] font-black tracking-widest uppercase">{item.label}</span>
+                  <span className="text-[10px] font-black tracking-widest uppercase text-white">{item.label}</span>
                 </div>
                 <Switch checked={item.status} className="data-[state=checked]:bg-secondary" />
               </div>
@@ -302,7 +297,7 @@ export default function DashboardPage() {
           <Card className="glass-card p-6 h-[220px]">
              <div className="h-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={barData}>
+                  <BarChart data={[{n:'M',a:40,b:30,c:20},{n:'T',a:30,b:20,c:10},{n:'W',a:60,b:40,c:30},{n:'T',a:20,b:15,c:25},{n:'F',a:80,b:60,c:40}]}>
                     <Bar dataKey="a" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
                     <Bar dataKey="b" fill="hsl(var(--accent))" radius={[4, 4, 0, 0]} />
                     <Bar dataKey="c" fill="hsl(var(--secondary))" radius={[4, 4, 0, 0]} />
@@ -315,7 +310,7 @@ export default function DashboardPage() {
             <div className="space-y-2">
               <div className="flex justify-between">
                  <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Local Node Integrity</span>
-                 <span className="text-sm font-bold">94%</span>
+                 <span className="text-sm font-bold text-white">94%</span>
               </div>
               <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden">
                  <div className="h-full bg-primary transition-all duration-1000" style={{ width: `94%` }} />
