@@ -1,9 +1,10 @@
 "use client"
 
-import React from 'react'
+import React, { useState } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Switch } from '@/components/ui/switch'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { 
   ResponsiveContainer, 
   AreaChart, 
@@ -20,9 +21,25 @@ import {
   LineChart,
   Line
 } from 'recharts'
-import { Server, Users, DollarSign, Activity, Cpu, HardDrive, ShieldCheck, Zap } from 'lucide-react'
-import { useCollection, useFirestore, useMemoFirebase } from '@/firebase'
+import { 
+  Server, 
+  Users, 
+  DollarSign, 
+  Activity, 
+  Cpu, 
+  Plus, 
+  ShieldCheck, 
+  Zap, 
+  PlusCircle, 
+  Terminal,
+  Loader2
+} from 'lucide-react'
+import { useCollection, useFirestore, useMemoFirebase, addDocumentNonBlocking } from '@/firebase'
 import { collection, query, orderBy, limit } from 'firebase/firestore'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { useToast } from '@/hooks/use-toast'
 
 // Custom components to match the specific look
 const GaugeWidget = ({ value, label, color }: { value: number, label: string, color: string }) => {
@@ -94,20 +111,40 @@ const AreaMiniChart = ({ color, data, title, value }: any) => (
 )
 
 export default function DashboardPage() {
-  const firestore = useFirestore();
+  const db = useFirestore();
+  const { toast } = useToast();
+  const [isAddNodeOpen, setIsAddNodeOpen] = useState(false);
+  const [newNode, setNewNode] = useState({ name: '', ip: '' });
   
   // Real-time server fleet
-  const serversQuery = useMemoFirebase(() => query(collection(firestore, 'servers'), limit(20)), [firestore]);
+  const serversQuery = useMemoFirebase(() => query(collection(db, 'servers'), limit(20)), [db]);
   const { data: servers, isLoading: serversLoading } = useCollection(serversQuery);
 
   // Real-time snapshots
-  const snapshotsQuery = useMemoFirebase(() => query(collection(firestore, 'serverMetricSnapshots'), orderBy('timestamp', 'desc'), limit(10)), [firestore]);
+  const snapshotsQuery = useMemoFirebase(() => query(collection(db, 'serverMetricSnapshots'), orderBy('timestamp', 'desc'), limit(10)), [db]);
   const { data: snapshots } = useCollection(snapshotsQuery);
 
-  const miniData = snapshots?.map(s => ({ val: s.cpuUsagePercent || 0 })).reverse() || [
-    { val: 0 }, { val: 0 }, { val: 0 }
-  ];
+  const handleAddNode = () => {
+    if (!newNode.name || !newNode.ip) return;
+    
+    addDocumentNonBlocking(collection(db, 'servers'), {
+      name: newNode.name,
+      ipAddress: newNode.ip,
+      status: 'online',
+      type: 'web',
+      lastStatusUpdate: new Date().toISOString(),
+      createdAt: new Date().toISOString()
+    });
 
+    setIsAddNodeOpen(false);
+    setNewNode({ name: '', ip: '' });
+    toast({
+      title: "Node Provisioned",
+      description: `New server ${newNode.name} added to cluster.`
+    });
+  }
+
+  const miniData = snapshots?.map(s => ({ val: s.cpuUsagePercent || 0 })).reverse() || Array(10).fill({ val: 0 });
   const barData = [
     { name: 'Mon', a: 40, b: 30, c: 20 },
     { name: 'Tue', a: 30, b: 20, c: 10 },
@@ -117,13 +154,57 @@ export default function DashboardPage() {
   ]
 
   const growthData = snapshots?.map((s, i) => ({ x: i, y: s.ramUsagePercent || 0 })) || [];
-
   const multiLineData = snapshots?.map((s, i) => ({ x: i, v1: s.cpuUsagePercent || 0, v2: s.ramUsagePercent || 0 })) || [];
 
   return (
     <div className="grid grid-cols-12 gap-8 max-w-[1600px] mx-auto pb-8 animate-in fade-in duration-700">
       
-      {/* Top 3 Cards Row */}
+      {/* Header with Actions */}
+      <div className="col-span-12 flex justify-between items-center mb-4">
+        <div>
+          <h1 className="text-3xl font-black font-headline tracking-tighter text-white uppercase">FLEET OVERVIEW</h1>
+          <p className="text-[10px] text-primary font-black uppercase tracking-widest mt-1">Real-time Node Telemetry</p>
+        </div>
+        
+        <Dialog open={isAddNodeOpen} onOpenChange={setIsAddNodeOpen}>
+          <DialogTrigger asChild>
+            <Button className="bg-primary hover:bg-primary/90 text-white font-black uppercase tracking-widest px-6 glow-primary">
+              <PlusCircle className="w-4 h-4 mr-2" /> Provision Node
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="glass-card border-white/10 text-white">
+            <DialogHeader>
+              <DialogTitle className="font-headline font-black uppercase tracking-widest">New System Node</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-6 py-4">
+              <div className="space-y-2">
+                <Label className="text-[10px] uppercase font-black tracking-widest">Node Name</Label>
+                <Input 
+                  placeholder="AX-SENTINEL-NODE-02" 
+                  className="glass-card border-white/10 bg-black/40" 
+                  value={newNode.name}
+                  onChange={(e) => setNewNode({...newNode, name: e.target.value})}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-[10px] uppercase font-black tracking-widest">IP Configuration</Label>
+                <Input 
+                  placeholder="192.168.1.102" 
+                  className="glass-card border-white/10 bg-black/40" 
+                  value={newNode.ip}
+                  onChange={(e) => setNewNode({...newNode, ip: e.target.value})}
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="ghost" onClick={() => setIsAddNodeOpen(false)} className="uppercase font-black text-[10px]">Cancel</Button>
+              <Button onClick={handleAddNode} className="bg-primary hover:bg-primary/90 uppercase font-black text-[10px]">Initialize Node</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {/* Top Stats */}
       <div className="col-span-12 grid grid-cols-3 gap-8">
         {[
           { icon: Users, label: 'Active User Base', value: '14,282' },
@@ -147,10 +228,8 @@ export default function DashboardPage() {
         ))}
       </div>
 
-      {/* Main Content Grid Area */}
+      {/* Dashboard Grid */}
       <div className="col-span-12 grid grid-cols-3 gap-8">
-        
-        {/* Left Column: Gauges & Area Charts */}
         <div className="col-span-1 space-y-8">
           <Card className="glass-card p-8">
              <div className="flex justify-around items-center">
@@ -165,7 +244,6 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Center Column: Large Chart */}
         <div className="col-span-1 space-y-8">
           <Card className="glass-card p-6 space-y-6">
             <div className="flex items-center justify-between">
@@ -220,7 +298,6 @@ export default function DashboardPage() {
           </Card>
         </div>
 
-        {/* Right Column: Bars, Lines & Progress */}
         <div className="col-span-1 space-y-8">
           <Card className="glass-card p-6 h-[220px]">
              <div className="h-full">
@@ -278,7 +355,6 @@ export default function DashboardPage() {
             </div>
           </Card>
         </div>
-
       </div>
     </div>
   )
