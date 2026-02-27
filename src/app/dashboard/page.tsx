@@ -1,6 +1,7 @@
+
 "use client"
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Switch } from '@/components/ui/switch'
 import { Badge } from '@/components/ui/badge'
@@ -28,10 +29,12 @@ import {
   Activity, 
   Cpu, 
   PlusCircle, 
-  Terminal,
+  ShieldCheck, 
+  Zap,
   Loader2,
-  ShieldCheck,
-  Zap
+  Terminal,
+  Network,
+  Database
 } from 'lucide-react'
 import { useCollection, useFirestore, useMemoFirebase, addDocumentNonBlocking } from '@/firebase'
 import { collection, query, orderBy, limit } from 'firebase/firestore'
@@ -43,7 +46,7 @@ import { useToast } from '@/hooks/use-toast'
 const GaugeWidget = ({ value, label, color }: { value: number, label: string, color: string }) => {
   const data = [
     { value: value },
-    { value: 100 - value }
+    { value: Math.max(0, 100 - value) }
   ]
   return (
     <div className="flex flex-col items-center">
@@ -99,6 +102,7 @@ const AreaMiniChart = ({ color, data, title, value }: any) => (
               strokeWidth={2}
               fillOpacity={1} 
               fill={`url(#grad-${title})`} 
+              isAnimationActive={false}
             />
           </AreaChart>
         </ResponsiveContainer>
@@ -112,6 +116,11 @@ export default function DashboardPage() {
   const { toast } = useToast();
   const [isAddNodeOpen, setIsAddNodeOpen] = useState(false);
   const [newNode, setNewNode] = useState({ name: '', ip: '' });
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
   
   // Real-time server fleet
   const serversQuery = useMemoFirebase(() => query(collection(db, 'servers'), limit(20)), [db]);
@@ -125,25 +134,35 @@ export default function DashboardPage() {
   const usersQuery = useMemoFirebase(() => query(collection(db, 'clientUsers')), [db]);
   const { data: users } = useCollection(usersQuery);
 
-  const handleAddNode = () => {
+  const handleAddNode = async () => {
     if (!newNode.name || !newNode.ip) return;
     
-    addDocumentNonBlocking(collection(db, 'servers'), {
-      name: newNode.name,
-      ipAddress: newNode.ip,
-      status: 'online',
-      type: 'web',
-      lastStatusUpdate: new Date().toISOString(),
-      createdAt: new Date().toISOString()
-    });
+    try {
+      await addDocumentNonBlocking(collection(db, 'servers'), {
+        name: newNode.name,
+        ipAddress: newNode.ip,
+        status: 'online',
+        type: 'web',
+        lastStatusUpdate: new Date().toISOString(),
+        createdAt: new Date().toISOString()
+      });
 
-    setIsAddNodeOpen(false);
-    setNewNode({ name: '', ip: '' });
-    toast({
-      title: "Node Initialized",
-      description: `New server ${newNode.name} added to cluster.`
-    });
+      setIsAddNodeOpen(false);
+      setNewNode({ name: '', ip: '' });
+      toast({
+        title: "Node Initialized",
+        description: `New server ${newNode.name} added to cluster.`
+      });
+    } catch (e) {
+       toast({
+        variant: "destructive",
+        title: "Initialization Failed",
+        description: "Verify administrative permissions."
+      });
+    }
   }
+
+  if (!isMounted) return null;
 
   const latestCpu = snapshots?.[0]?.cpuUsagePercent || 0;
   const latestRam = snapshots?.[0]?.ramUsagePercent || 0;
@@ -283,6 +302,7 @@ export default function DashboardPage() {
                       stroke="hsl(var(--primary))" 
                       strokeWidth={3} 
                       fill="url(#growthGrad)"
+                      isAnimationActive={false}
                     />
                   </AreaChart>
                 </ResponsiveContainer>
@@ -333,6 +353,7 @@ export default function DashboardPage() {
                       stroke="hsl(var(--primary))" 
                       strokeWidth={2} 
                       dot={{ fill: 'hsl(var(--primary))', r: 4, strokeWidth: 0 }}
+                      isAnimationActive={false}
                     />
                     <Line 
                       type="basis" 
@@ -341,6 +362,7 @@ export default function DashboardPage() {
                       strokeWidth={1} 
                       strokeDasharray="4 4"
                       dot={false}
+                      isAnimationActive={false}
                     />
                   </LineChart>
                 </ResponsiveContainer>

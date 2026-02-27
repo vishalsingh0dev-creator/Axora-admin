@@ -1,7 +1,7 @@
 
 "use client"
 
-import React from 'react'
+import React, { useEffect } from 'react'
 import { SidebarProvider, Sidebar, SidebarContent, SidebarHeader, SidebarFooter, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar'
 import { LayoutDashboard, Shield, ListTodo, Wallet, Settings, Bell, User, Cpu, LogOut, ShieldAlert } from 'lucide-react'
 import Link from 'next/link'
@@ -24,7 +24,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const adminDocRef = useMemoFirebase(() => user ? doc(db, 'admins', user.uid) : null, [db, user])
   const { data: adminProfile, isLoading: isAdminLoading } = useDoc(adminDocRef)
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (!isUserLoading && !user) {
       router.push('/login')
     }
