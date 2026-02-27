@@ -1,3 +1,4 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -44,6 +45,16 @@ service cloud.firestore {
     }
 
     match /systemConfig/{configId} {
+      allow read: if isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /revenueTransactions/{transactionId} {
+      allow read: if isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /subscriptions/{subscriptionId} {
       allow read: if isAdmin();
       allow write: if isAdmin();
     }

@@ -33,7 +33,7 @@ import {
   Loader2,
   Layers
 } from 'lucide-react'
-import { useCollection, useDoc, useFirestore, useMemoFirebase, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase'
+import { useCollection, useDoc, useFirestore, useMemoFirebase, addDocumentNonBlocking, setDocumentNonBlocking } from '@/firebase'
 import { collection, query, orderBy, limit, serverTimestamp, doc } from 'firebase/firestore'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -152,9 +152,10 @@ export default function DashboardPage() {
   }
 
   const toggleConfig = (key: string, currentVal: boolean) => {
-    updateDocumentNonBlocking(systemConfigRef, {
+    // Use setDocumentNonBlocking with merge: true to handle non-existent documents gracefully
+    setDocumentNonBlocking(systemConfigRef, {
       [key]: !currentVal
-    });
+    }, { merge: true });
   }
 
   if (!isMounted) return null;
