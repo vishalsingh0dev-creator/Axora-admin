@@ -1,0 +1,11 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "admin-avatar",
+      "description": "Professional admin user avatar",
+      "imageUrl": "https://picsum.photos/seed/admin123/100/100",
+      "imageHint": "profile avatar"
+    }
+  ]
+}
